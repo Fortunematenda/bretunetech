@@ -213,7 +213,7 @@ function MetadataBlocksEditor({
               />
               <input
                 className={blockFieldClass}
-                placeholder="Hero image URL or /assets/..."
+                placeholder="Hero image URL (required) e.g. /assets/hero/combined.png"
                 value={b.imageUrl || ''}
                 onChange={(e) => onBlocksChange(patchBlock(blocks, i, { imageUrl: e.target.value }))}
               />
@@ -251,7 +251,7 @@ function MetadataBlocksEditor({
             <div className="space-y-2">
               <input className={blockFieldClass} placeholder="Project title" value={b.title} onChange={(e) => onBlocksChange(patchBlock(blocks, i, { title: e.target.value }))} />
               <textarea className={`min-h-[72px] ${blockFieldClass}`} placeholder="Summary" value={b.summary} onChange={(e) => onBlocksChange(patchBlock(blocks, i, { summary: e.target.value }))} />
-              <input className={blockFieldClass} placeholder="Image URL (optional)" value={b.imageUrl || ''} onChange={(e) => onBlocksChange(patchBlock(blocks, i, { imageUrl: e.target.value }))} />
+              <input className={blockFieldClass} placeholder="Image URL (required) e.g. /assets/hero/installation.png" value={b.imageUrl || ''} onChange={(e) => onBlocksChange(patchBlock(blocks, i, { imageUrl: e.target.value }))} />
               <input className={blockFieldClass} placeholder="Link (optional)" value={b.href || ''} onChange={(e) => onBlocksChange(patchBlock(blocks, i, { href: e.target.value }))} />
             </div>
           )}
@@ -378,7 +378,22 @@ function MetadataBlocksEditor({
         <Button type="button" size="sm" variant="outline" onClick={() => onBlocksChange([...blocks, { type: 'eyebrow', text: 'MONTHLY NEWSLETTER' }])}>
           + Eyebrow
         </Button>
-        <Button type="button" size="sm" variant="outline" onClick={() => onBlocksChange([...blocks, { type: 'hero', headline: 'Headline', subhead: '' }])}>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() =>
+            onBlocksChange([
+              ...blocks,
+              {
+                type: 'hero',
+                headline: 'Headline',
+                subhead: '',
+                imageUrl: '/assets/hero/combined.png',
+              },
+            ])
+          }
+        >
           + Hero
         </Button>
         <Button
@@ -458,7 +473,13 @@ function MetadataBlocksEditor({
           onClick={() =>
             onBlocksChange([
               ...blocks,
-              { type: 'project', title: 'Project highlight', summary: 'Describe a recent installation or rollout.', href: '/services' },
+              {
+                type: 'project',
+                title: 'Project highlight',
+                summary: 'Describe a recent installation or rollout.',
+                imageUrl: '/assets/hero/installation.png',
+                href: '/services',
+              },
             ])
           }
         >

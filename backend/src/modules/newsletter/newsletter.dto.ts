@@ -2,7 +2,12 @@ import { z } from 'zod';
 
 const emailBlockSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('eyebrow'), text: z.string().min(1).max(80) }),
-  z.object({ type: z.literal('hero'), headline: z.string().min(1), subhead: z.string().optional(), imageUrl: z.string().optional() }),
+  z.object({
+    type: z.literal('hero'),
+    headline: z.string().min(1),
+    subhead: z.string().optional(),
+    imageUrl: z.string().min(1),
+  }),
   z.object({ type: z.literal('richtext'), html: z.string().max(50_000) }),
   z.object({
     type: z.literal('features'),
@@ -36,7 +41,7 @@ const emailBlockSchema = z.discriminatedUnion('type', [
     type: z.literal('project'),
     title: z.string().min(1).max(160),
     summary: z.string().min(1).max(600),
-    imageUrl: z.string().optional(),
+    imageUrl: z.string().min(1),
     href: z.string().optional(),
   }),
 ]);

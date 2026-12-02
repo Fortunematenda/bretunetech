@@ -18,6 +18,7 @@ const blocks: EmailBlock[] = [
     headline: 'Welcome from BretuneTech',
     subhead:
       'This is a controlled production delivery test for newsletter rendering, links and unsubscribe handling.',
+    imageUrl: '/assets/hero/combined.png',
   },
   {
     type: 'richtext',
@@ -40,10 +41,12 @@ const blocks: EmailBlock[] = [
       {
         title: 'Networking & cabling',
         text: 'Structured cabling, switches and network installs done properly.',
+        imageUrl: '/assets/hero/installation.png',
       },
       {
         title: 'IT support',
         text: 'Ongoing support for the systems that keep your operations online.',
+        imageUrl: '/assets/hero/combined.png',
       },
     ],
   },

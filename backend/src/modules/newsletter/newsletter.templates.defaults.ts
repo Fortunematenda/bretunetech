@@ -1,4 +1,5 @@
 import type { EmailBlock, NewsletterAudience } from './newsletter.types';
+import { NEWSLETTER_IMAGE } from './newsletter.images';
 
 export type NewsletterTemplateSeed = {
   slug: string;
@@ -27,17 +28,18 @@ export const NEWSLETTER_TEMPLATE_DEFAULTS: NewsletterTemplateSeed[] = [
         headline: 'Keep Your Home & Business Connected This Holiday Season',
         subhead:
           'Discover reliable CCTV, Wi-Fi and networking solutions to help protect your property and keep you connected.',
+        imageUrl: NEWSLETTER_IMAGE.combined,
       },
       {
         type: 'features',
         items: [
           {
-            imageUrl: '/assets/hero/camera.png',
+            imageUrl: NEWSLETTER_IMAGE.camera,
             title: 'CCTV Security',
             text: 'Protect your property with professional installations.',
           },
           {
-            imageUrl: '/assets/hero/networking.png',
+            imageUrl: NEWSLETTER_IMAGE.networking,
             title: 'Better Wi-Fi',
             text: 'Improve coverage throughout your home or business.',
           },
@@ -55,7 +57,12 @@ export const NEWSLETTER_TEMPLATE_DEFAULTS: NewsletterTemplateSeed[] = [
     previewText: 'Routers, switches and CCTV highlights for South African sites.',
     audience: { consentOnly: true, activity: 'all' },
     blocks: [
-      { type: 'hero', headline: 'BretuneTech monthly', subhead: 'Connectivity and security for your sites' },
+      {
+        type: 'hero',
+        headline: 'BretuneTech monthly',
+        subhead: 'Connectivity and security for your sites',
+        imageUrl: NEWSLETTER_IMAGE.combined,
+      },
       {
         type: 'richtext',
         html:
@@ -76,7 +83,12 @@ export const NEWSLETTER_TEMPLATE_DEFAULTS: NewsletterTemplateSeed[] = [
     previewText: 'Enterprise switches, routers and wireless from trusted brands.',
     audience: { consentOnly: true, activity: 'all', interests: ['networking'] },
     blocks: [
-      { type: 'hero', headline: 'Networking that scales', subhead: 'MikroTik, Ubiquiti, Ruijie and more' },
+      {
+        type: 'hero',
+        headline: 'Networking that scales',
+        subhead: 'MikroTik, Ubiquiti, Ruijie and more',
+        imageUrl: NEWSLETTER_IMAGE.networking,
+      },
       {
         type: 'richtext',
         html: '<p>Whether you are refreshing a site or planning a new deployment, our team supplies and supports enterprise networking across South Africa.</p>',
@@ -94,7 +106,12 @@ export const NEWSLETTER_TEMPLATE_DEFAULTS: NewsletterTemplateSeed[] = [
     previewText: 'Cameras, recorders and professional installation.',
     audience: { consentOnly: true, activity: 'all' },
     blocks: [
-      { type: 'hero', headline: 'CCTV & security', subhead: 'Design, supply and installation' },
+      {
+        type: 'hero',
+        headline: 'CCTV & security',
+        subhead: 'Design, supply and installation',
+        imageUrl: NEWSLETTER_IMAGE.camera,
+      },
       {
         type: 'richtext',
         html: '<p>From small offices to multi-site estates — we help you choose the right cameras and recording gear for POPIA-conscious deployments.</p>',
@@ -113,7 +130,12 @@ export const NEWSLETTER_TEMPLATE_DEFAULTS: NewsletterTemplateSeed[] = [
     previewText: 'A short list of items we recommend this week.',
     audience: { consentOnly: true, activity: 'all' },
     blocks: [
-      { type: 'hero', headline: 'This week’s picks', subhead: 'A few products we recommend' },
+      {
+        type: 'hero',
+        headline: 'This week’s picks',
+        subhead: 'A few products we recommend',
+        imageUrl: NEWSLETTER_IMAGE.combined,
+      },
       {
         type: 'richtext',
         html: '<p>Here are a few products from the BretuneTech catalogue.</p>',
@@ -131,7 +153,12 @@ export const NEWSLETTER_TEMPLATE_DEFAULTS: NewsletterTemplateSeed[] = [
     previewText: 'Wi-Fi, CCTV and structured cabling for SA businesses.',
     audience: { consentOnly: true, activity: 'all' },
     blocks: [
-      { type: 'hero', headline: 'On-site expertise', subhead: 'Cape Town & nationwide projects' },
+      {
+        type: 'hero',
+        headline: 'On-site expertise',
+        subhead: 'Cape Town & nationwide projects',
+        imageUrl: NEWSLETTER_IMAGE.installation,
+      },
       {
         type: 'richtext',
         html: '<p>Request a quote for Wi-Fi surveys, cable runs, cabinet builds and camera commissioning. Our engineers work with your existing hardware or supply turnkey kits.</p>',
@@ -149,7 +176,12 @@ export const NEWSLETTER_TEMPLATE_DEFAULTS: NewsletterTemplateSeed[] = [
     previewText: 'Important information for our customers.',
     audience: { consentOnly: true, activity: 'all' },
     blocks: [
-      { type: 'hero', headline: 'News from BretuneTech', subhead: 'Replace this headline' },
+      {
+        type: 'hero',
+        headline: 'News from BretuneTech',
+        subhead: 'Replace this headline',
+        imageUrl: NEWSLETTER_IMAGE.combined,
+      },
       {
         type: 'richtext',
         html: '<p><strong>Your message here.</strong> Use this template for store updates, holiday hours, or new catalogue arrivals.</p>',
@@ -171,6 +203,7 @@ export const NEWSLETTER_TEMPLATE_DEFAULTS: NewsletterTemplateSeed[] = [
         type: 'hero',
         headline: 'Coverage that keeps teams productive',
         subhead: 'From access-point placement to backbone switches — designed for South African sites.',
+        imageUrl: NEWSLETTER_IMAGE.networking,
       },
       {
         type: 'richtext',
@@ -191,18 +224,23 @@ export const NEWSLETTER_TEMPLATE_DEFAULTS: NewsletterTemplateSeed[] = [
     previewText: 'Networking, security and connectivity for growing teams.',
     audience: { consentOnly: true, activity: 'purchased' },
     blocks: [
-      { type: 'hero', headline: 'IT that works when you do', subhead: 'Practical kits and installation for SMEs' },
+      {
+        type: 'hero',
+        headline: 'IT that works when you do',
+        subhead: 'Practical kits and installation for SMEs',
+        imageUrl: NEWSLETTER_IMAGE.combined,
+      },
       { type: 'divider' },
       {
         type: 'features',
         items: [
           {
-            imageUrl: '/assets/hero/networking.png',
+            imageUrl: NEWSLETTER_IMAGE.networking,
             title: 'Reliable networks',
             text: 'Switches, routers and Wi-Fi sized for your floor plan.',
           },
           {
-            imageUrl: '/assets/hero/camera.png',
+            imageUrl: NEWSLETTER_IMAGE.camera,
             title: 'Site security',
             text: 'CCTV and NVR packages with professional commissioning.',
           },
@@ -221,13 +259,24 @@ export const NEWSLETTER_TEMPLATE_DEFAULTS: NewsletterTemplateSeed[] = [
     previewText: 'Clean cable plant for offices, warehouses and campuses.',
     audience: { consentOnly: true, activity: 'all' },
     blocks: [
-      { type: 'hero', headline: 'Cabling done properly', subhead: 'Labelled, tested and ready for growth' },
+      {
+        type: 'hero',
+        headline: 'Cabling done properly',
+        subhead: 'Labelled, tested and ready for growth',
+        imageUrl: NEWSLETTER_IMAGE.installation,
+      },
       {
         type: 'richtext',
         html: '<p>Messy patching slows every change request. Our technicians deliver neat cabinet builds and structured runs you can expand later.</p>',
       },
       { type: 'services', slugs: ['structured-cabling', 'network-installation'] },
-      { type: 'project', title: 'Office refresh', summary: 'Multi-floor Cat6 plant with labelled panels and uplink redundancy.', href: '/services' },
+      {
+        type: 'project',
+        title: 'Office refresh',
+        summary: 'Multi-floor Cat6 plant with labelled panels and uplink redundancy.',
+        imageUrl: NEWSLETTER_IMAGE.installation,
+        href: '/services',
+      },
       { type: 'cta', label: 'Request a cabling quote', href: '/services' },
     ],
   },
@@ -240,7 +289,12 @@ export const NEWSLETTER_TEMPLATE_DEFAULTS: NewsletterTemplateSeed[] = [
     previewText: 'Failover and backup connectivity options from BretuneTech.',
     audience: { consentOnly: true, activity: 'all' },
     blocks: [
-      { type: 'hero', headline: 'When the primary link drops', subhead: 'Failover options that keep POS, CCTV and VoIP alive' },
+      {
+        type: 'hero',
+        headline: 'When the primary link drops',
+        subhead: 'Failover options that keep POS, CCTV and VoIP alive',
+        imageUrl: NEWSLETTER_IMAGE.networking,
+      },
       {
         type: 'richtext',
         html: '<p>Single points of failure are expensive. We help you add backup paths and monitoring so outages are minutes, not days.</p>',
@@ -259,7 +313,12 @@ export const NEWSLETTER_TEMPLATE_DEFAULTS: NewsletterTemplateSeed[] = [
     audience: { consentOnly: true, activity: 'all' },
     blocks: [
       { type: 'eyebrow', text: 'LIMITED TIME' },
-      { type: 'hero', headline: 'Seasonal savings on gear that matters', subhead: 'Selected networking and CCTV packages' },
+      {
+        type: 'hero',
+        headline: 'Seasonal savings on gear that matters',
+        subhead: 'Selected networking and CCTV packages',
+        imageUrl: NEWSLETTER_IMAGE.combined,
+      },
       {
         type: 'offer',
         headline: 'Seasonal package pricing',
