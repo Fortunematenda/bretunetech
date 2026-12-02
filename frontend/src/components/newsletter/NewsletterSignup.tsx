@@ -32,25 +32,36 @@ export default function NewsletterSignup({ source = 'website-footer' }: { source
           ? 'Check your inbox to confirm your subscription.'
           : 'You are subscribed to BretuneTech updates.',
       );
+      try {
+        localStorage.setItem('bt_newsletter_subscribed', '1');
+      } catch {
+        /* ignore */
+      }
       setEmail('');
       setConsent(false);
-    } catch (err: any) {
-      appToast.error(err.message || 'Could not subscribe');
+    } catch (err: unknown) {
+      appToast.error(err instanceof Error ? err.message : 'Could not subscribe');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-6 rounded-xl border border-primary-foreground/20 bg-primary-foreground/5 p-4">
+    <form
+      onSubmit={onSubmit}
+      className="mt-6 rounded-xl border border-primary-foreground/20 bg-primary-foreground/5 p-4"
+      aria-label="Subscribe to BretuneTech newsletters"
+    >
       <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-primary-foreground">
         <Mail className="size-4" aria-hidden />
-        Newsletter
+        Subscribe to BretuneTech newsletters
       </div>
       <p className="mb-3 text-xs text-primary-foreground/70">
         Monthly product highlights, networking tips and service updates. No spam — unsubscribe anytime.
       </p>
-      <label className="sr-only" htmlFor="newsletter-email">Email address</label>
+      <label className="sr-only" htmlFor="newsletter-email">
+        Email address
+      </label>
       <input
         id="newsletter-email"
         type="email"
