@@ -76,8 +76,8 @@ export default function NewsletterSubscribePopup() {
       });
       appToast.success(
         res.requiresConfirmation
-          ? 'Check your inbox to confirm your subscription.'
-          : 'You are subscribed to BretuneTech updates.',
+          ? 'Almost done — check your inbox to confirm (needed after a previous unsubscribe).'
+          : 'You are on the BretuneTech newsletter list.',
       );
       try {
         localStorage.setItem(STORAGE_DONE, '1');

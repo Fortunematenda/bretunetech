@@ -17,8 +17,13 @@ export const newsletterConfig = {
   sendingEnabled: process.env.NEWSLETTER_SENDING_ENABLED === 'true',
   /** In-process queue processor (same process as API). */
   workerEnabled: process.env.NEWSLETTER_WORKER_ENABLED === 'true',
-  /** Default on for POPIA-aligned direct marketing. */
-  doubleOptIn: process.env.NEWSLETTER_DOUBLE_OPT_IN !== 'false',
+  /**
+   * Confirmation email after subscribe.
+   * Default off: ticking consent + Subscribe adds the address immediately.
+   * Set NEWSLETTER_DOUBLE_OPT_IN=true to require inbox confirmation.
+   * Re-subscribe after unsubscribe still forces confirmation (see subscribe()).
+   */
+  doubleOptIn: process.env.NEWSLETTER_DOUBLE_OPT_IN === 'true',
   siteUrl: (process.env.NEWSLETTER_SITE_URL || process.env.SITE_URL || 'https://bretunetech.com').replace(/\/$/, ''),
   apiPublicUrl:
     (process.env.NEWSLETTER_API_PUBLIC_URL || process.env.API_PUBLIC_URL || 'https://bretunetech.com/api').replace(
