@@ -2,56 +2,70 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Wrench, CheckCircle, Phone } from 'lucide-react';
+import { Wrench, Check, MessageCircle, Phone, ArrowRight } from 'lucide-react';
 import { brand } from '@/lib/brand';
-import { TrackedWhatsAppLink } from '@/components/analytics/TrackedLinks';
+import { TrackedPhoneLink, TrackedWhatsAppLink } from '@/components/analytics/TrackedLinks';
 
 const services = [
   'Network installation & configuration',
   'CCTV system setup & commissioning',
-  'UPS & backup power installation',
+  'Wi-Fi coverage surveys & deployment',
   'Structured cabling & network points',
-  'WiFi coverage surveys & deployment',
+  'UPS & backup power installation',
   'On-site technical support',
 ];
 
 const InstallationServicesCTA = () => {
   return (
-    <section className="py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-[#003d7a] to-[#0055a4]">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+    <section className="px-4 sm:px-6 lg:px-8 py-10">
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-2xl bg-gradient-to-br from-[#003d7a] to-[#0055a4] px-6 py-10 sm:px-10 lg:px-12">
+        {/* soft glow, purely decorative */}
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+
+        <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <div className="inline-flex items-center gap-2 bg-white/10 text-white text-xs font-semibold px-3 py-1.5 rounded-full mb-4">
-              <Wrench className="w-3.5 h-3.5" /> Professional Services
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
+              <Wrench className="h-3.5 w-3.5" aria-hidden="true" /> Installation services
             </div>
-            <h2 className="text-3xl font-bold text-white mb-3 leading-tight">
-              Need Professional Installation?
-            </h2>
-            <p className="text-blue-100 text-base mb-6 leading-relaxed">
-              Our certified technicians provide end-to-end installation and commissioning services across South Africa. From planning to deployment — we've got you covered.
+            <h2 className="mb-3 text-3xl font-bold leading-tight text-white">Need it installed?</h2>
+            <p className="mb-6 max-w-xl text-base leading-relaxed text-blue-100">
+              We supply, install and configure networks, Wi-Fi and CCTV on site in Cape Town and the Western Cape,
+              with remote support nationwide. You get a written quote before any work starts.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/quote"
+                className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-[#003d7a] transition-colors hover:bg-blue-50"
+              >
+                Get a free quote <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
               <TrackedWhatsAppLink
                 location="home_installation_cta"
                 href={`https://wa.me/${brand.whatsapp}?text=${encodeURIComponent('Hi BretuneTech! I need professional installation.')}`}
-                className="inline-flex items-center gap-2 px-5 py-3 bg-white text-[#003d7a] text-sm font-bold rounded-lg hover:bg-blue-50 transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-600"
               >
-                <Phone className="w-4 h-4" /> WhatsApp Us
+                <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp us
               </TrackedWhatsAppLink>
-              <Link href="/quote"
-                className="inline-flex items-center gap-2 px-5 py-3 bg-white/10 border border-white/30 text-white text-sm font-semibold rounded-lg hover:bg-white/20 transition-colors">
-                Get a Quote
-              </Link>
+              <TrackedPhoneLink
+                location="home_installation_cta"
+                href={`tel:${brand.phone.replace(/\s/g, '')}`}
+                className="inline-flex items-center gap-2 px-2 py-3 text-sm font-semibold text-white/90 hover:text-white"
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" /> {brand.phone}
+              </TrackedPhoneLink>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {services.map((service, i) => (
-              <div key={i} className="flex items-start gap-2.5 bg-white/10 rounded-xl px-4 py-3">
-                <CheckCircle className="w-4 h-4 text-blue-200 mt-0.5 shrink-0" />
-                <span className="text-sm text-white/90 leading-snug">{service}</span>
-              </div>
+
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-xl border border-white/15 bg-white/5 p-6 sm:grid-cols-2">
+            {services.map((service) => (
+              <li key={service} className="flex items-start gap-2.5">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-400/20">
+                  <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                </span>
+                <span className="text-sm leading-snug text-white/90">{service}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </section>
