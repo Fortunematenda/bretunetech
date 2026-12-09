@@ -26,7 +26,6 @@ export default function CheckoutPage() {
   const [error, setError] = useState('');
   const [countryCode, setCountryCode] = useState('+27');
   const [authModal, setAuthModal] = useState<'login' | 'register' | null>(null);
-  const [placedAsGuest, setPlacedAsGuest] = useState(false);
   // One key per checkout attempt so a double-click can't create two orders.
   const [idempotencyKey] = useState(() =>
     typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : undefined,
@@ -169,6 +168,63 @@ export default function CheckoutPage() {
     );
   }
 
+  if (!user && !orderComplete) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16">
+        <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center shadow-sm">
+          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Lock className="w-8 h-8 text-[#003d7a]" />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-3">Sign in to complete your order</h1>
+          <p className="text-gray-500 mb-8 max-w-md mx-auto">
+            You need an account to place an order. Sign in or create a free account to continue with checkout.
+          </p>
+
+          <div className="space-y-3 mb-6">
+            {items.map((item) => (
+              <div key={item.id} className="flex justify-between text-sm bg-gray-50 rounded-lg px-4 py-2">
+                <span className="text-gray-600 truncate mr-2">{item.name} x{item.quantity}</span>
+                <span className="text-gray-900 font-medium shrink-0">{formatPrice(item.price * item.quantity)}</span>
+              </div>
+            ))}
+            <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-200">
+              <span className="text-gray-900">Total</span>
+              <span className="text-[#003d7a]">{formatPrice(grandTotal)}</span>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <button
+              type="button"
+              onClick={() => setAuthModal('login')}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#003d7a] hover:bg-blue-800 text-white font-medium rounded-xl transition-colors"
+            >
+              <LogIn className="w-5 h-5" /> Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => setAuthModal('register')}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-gray-300 hover:bg-gray-100 text-gray-700 font-medium rounded-xl transition-colors"
+            >
+              <UserPlus className="w-5 h-5" /> Create Account
+            </button>
+          </div>
+
+          <p className="text-xs text-gray-400 mt-6">Your cart items will be saved while you sign in.</p>
+        </div>
+
+        {authModal && (
+          <AuthModal
+            mode={authModal}
+            onClose={() => setAuthModal(null)}
+            onSwitchMode={(m) => setAuthModal(m)}
+            redirectTo="/checkout"
+          />
+        )}
+      </div>
+    );
+  }
+
   if (orderComplete) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 text-center">
@@ -182,34 +238,11 @@ export default function CheckoutPage() {
            'You will be redirected to the payment gateway shortly.'}
         </p>
 
-        {placedAsGuest && (
-          <div className="mx-auto mb-8 max-w-md rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-gray-700">
-            <p className="mb-3">
-              Want to track this order and check out faster next time? Create a free account with{' '}
-              <strong>{shipping.email}</strong> and your order will be linked to it.
-            </p>
-            <button
-              type="button"
-              onClick={() => setAuthModal('register')}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#003d7a] px-4 py-2 font-semibold text-white hover:bg-blue-800"
-            >
-              <UserPlus className="w-4 h-4" /> Create account
-            </button>
-          </div>
-        )}
-
         <div className="flex flex-wrap justify-center gap-3">
           <Link href="/products" className="inline-flex items-center gap-2 px-6 py-3 border border-gray-300 hover:bg-gray-100 text-gray-700 font-medium rounded-xl transition-colors">
             Continue Shopping
           </Link>
         </div>
-        {authModal && (
-          <AuthModal
-            mode={authModal}
-            onClose={() => setAuthModal(null)}
-            onSwitchMode={(m) => setAuthModal(m)}
-          />
-        )}
       </div>
     );
   }
@@ -227,59 +260,8 @@ export default function CheckoutPage() {
       // Format phone with country code
       const fullPhone = shipping.phone.trim() ? `${countryCode}${shipping.phone.trim()}` : undefined;
 
-      // ── Guest checkout (no account) ──
       if (!token) {
-        if (!shipping.firstName.trim() || !shipping.lastName.trim()) {
-          throw new Error('Please enter your first and last name');
-        }
-        if (!/^\S+@\S+\.\S+$/.test(shipping.email.trim())) {
-          throw new Error('Please enter a valid email address so we can send your order confirmation');
-        }
-        if (!fullPhone) {
-          throw new Error('Please enter a phone number so we can contact you about delivery');
-        }
-        const order = await ordersApi.createGuest({
-          email: shipping.email.trim(),
-          firstName: shipping.firstName.trim(),
-          lastName: shipping.lastName.trim(),
-          phone: fullPhone,
-          items: items
-            .filter((i) => i.productId || i.bundleId)
-            .map((i) =>
-              i.productId
-                ? { productId: i.productId, quantity: i.quantity, warehouseLocation: i.warehouseLocation }
-                : { bundleId: i.bundleId, quantity: i.quantity },
-            ),
-          address: {
-            street: shipping.street.trim(),
-            suburb: shipping.suburb?.trim() || undefined,
-            city: shipping.city.trim(),
-            province: shipping.province.trim(),
-            postalCode: shipping.postalCode.trim(),
-            formattedAddress: shipping.formattedAddress || undefined,
-            placeId: shipping.placeId || undefined,
-            latitude: shipping.latitude || undefined,
-            longitude: shipping.longitude || undefined,
-            addressVerified: shipping.addressVerified,
-          },
-          paymentMethod,
-          notes: '',
-          idempotencyKey,
-          acceptedTerms: true,
-        });
-        setOrderNumber(order.orderNumber);
-        setPlacedAsGuest(true);
-        setOrderComplete(true);
-        trackPurchase({
-          transactionId: order.orderNumber,
-          value: Number(order.totalPrice ?? cartTotal) || cartTotal,
-          currency: 'ZAR',
-          paymentMethod,
-          itemCount: items.reduce((n, i) => n + (i.quantity || 1), 0),
-        });
-        clearCart();
-        if (order.payment?.action) redirectToPayFast(order.payment);
-        return;
+        throw new Error('Please sign in to place an order');
       }
 
       // Update user profile with phone if provided
@@ -329,6 +311,7 @@ export default function CheckoutPage() {
         addressId: address.id,
         paymentMethod: paymentMethod,
         notes: '',
+        idempotencyKey,
       });
 
       setOrderNumber(order.orderNumber);
@@ -351,24 +334,6 @@ export default function CheckoutPage() {
       setIsProcessing(false);
     }
   };
-
-  const guestBanner = (
-    <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm text-gray-700">
-      <p className="font-semibold text-gray-900">Checking out as a guest</p>
-      <p className="mt-1 text-xs text-gray-600">
-        No account needed. We&apos;ll email your confirmation and invoice. By placing your order you agree to our{' '}
-        <Link href="/terms" className="text-[#003d7a] underline">Terms</Link> and{' '}
-        <Link href="/privacy" className="text-[#003d7a] underline">Privacy Policy</Link>.
-      </p>
-      <p className="mt-2 text-xs">
-        Have an account?{' '}
-        <button type="button" onClick={() => setAuthModal('login')} className="font-semibold text-[#003d7a] hover:underline">
-          <LogIn className="mr-1 inline w-3.5 h-3.5" />Sign in
-        </button>{' '}
-        to use your saved address.
-      </p>
-    </div>
-  );
 
   const addDay = (d: Date, n: number) => { const r = new Date(d); r.setDate(r.getDate() + n); return r; };
   const fmtDate = (d: Date) => d.toLocaleDateString('en-ZA', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -411,7 +376,6 @@ export default function CheckoutPage() {
         )}
 
         <div className="px-4 pt-5 space-y-5">
-          {!user && guestBanner}
           {/* Shipping Address Card */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
             <div className="flex items-center gap-2 mb-3">
@@ -431,19 +395,20 @@ export default function CheckoutPage() {
                     className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:border-[#003d7a]" />
                 </div>
               </div>
-              {!user && (
-                <div>
-                  <label className="text-xs text-gray-500 mb-1 block">Email (for your order confirmation)</label>
-                  <input type="email" autoComplete="email" value={shipping.email} onChange={(e) => setShipping({ ...shipping, email: e.target.value })}
-                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:border-[#003d7a]" placeholder="you@example.co.za" />
-                </div>
-              )}
               <div>
-                <label className="text-xs text-gray-500 mb-1 block">Phone</label>
+                <label className="text-xs text-gray-500 mb-1 block">Phone (required for delivery)</label>
                 <div className="flex">
                   <CountryCodeSelector value={countryCode} onChange={setCountryCode} buttonClassName="px-3 py-2.5" />
-                  <input type="tel" value={shipping.phone} onChange={(e) => setShipping({ ...shipping, phone: e.target.value })}
-                    className="flex-1 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-r-lg text-sm text-gray-900 focus:outline-none focus:border-[#003d7a]" placeholder="82 123 4567" />
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    required
+                    value={shipping.phone}
+                    onChange={(e) => setShipping({ ...shipping, phone: e.target.value.replace(/[^\d\s]/g, '') })}
+                    className="flex-1 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-r-lg text-sm text-gray-900 focus:outline-none focus:border-[#003d7a]"
+                    placeholder="82 123 4567"
+                  />
                 </div>
               </div>
               <div>
@@ -582,7 +547,7 @@ export default function CheckoutPage() {
             </div>
             <button
               onClick={handleOrder}
-              disabled={isProcessing || !shipping.firstName || !shipping.email || !shipping.street || !shipping.city || !shipping.province || !shipping.postalCode}
+              disabled={isProcessing || !shipping.firstName || !shipping.email || !shipping.phone.trim() || !shipping.street || !shipping.city || !shipping.province || !shipping.postalCode}
               className="w-full flex items-center justify-center gap-2 py-3.5 bg-[#003d7a] hover:bg-blue-800 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors"
             >
               {isProcessing ? (
@@ -613,7 +578,6 @@ export default function CheckoutPage() {
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
           {/* Form */}
           <div className="lg:col-span-2 space-y-3 sm:space-y-4 sm:space-y-6">
-          {!user && guestBanner}
           {/* Shipping */}
           <div className="bg-white border border-gray-200 rounded-xl p-3 sm:p-4 sm:p-6 shadow-sm overflow-hidden">
             <h2 className="text-sm sm:text-base sm:text-lg font-bold text-gray-900 mb-2 sm:mb-3 sm:mb-4">Shipping Details</h2>
@@ -630,21 +594,23 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <label className="text-[10px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1 block">Email</label>
-                {user ? (
-                  <input type="email" value={shipping.email} disabled
-                    className="w-full px-2.5 sm:px-3 py-2 sm:py-2.5 bg-gray-100 border border-gray-200 rounded-lg text-xs sm:text-sm text-gray-500 cursor-not-allowed" />
-                ) : (
-                  <input type="email" autoComplete="email" value={shipping.email} onChange={(e) => setShipping({ ...shipping, email: e.target.value })}
-                    placeholder="you@example.co.za"
-                    className="w-full px-2.5 sm:px-3 py-2 sm:py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-[#003d7a]" />
-                )}
+                <input type="email" value={shipping.email} disabled
+                  className="w-full px-2.5 sm:px-3 py-2 sm:py-2.5 bg-gray-100 border border-gray-200 rounded-lg text-xs sm:text-sm text-gray-500 cursor-not-allowed" />
               </div>
               <div>
-                <label className="text-[10px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1 block">Phone</label>
+                <label className="text-[10px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1 block">Phone (required for delivery)</label>
                 <div className="flex">
                   <CountryCodeSelector value={countryCode} onChange={setCountryCode} buttonClassName="px-2 sm:px-3 py-2 sm:py-2.5" />
-                  <input type="tel" value={shipping.phone} onChange={(e) => setShipping({ ...shipping, phone: e.target.value })}
-                    className="flex-1 px-2.5 sm:px-3 py-2 sm:py-2.5 bg-gray-50 border border-gray-200 rounded-r-lg text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-[#003d7a]" placeholder="82 123 4567" />
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    required
+                    value={shipping.phone}
+                    onChange={(e) => setShipping({ ...shipping, phone: e.target.value.replace(/[^\d\s]/g, '') })}
+                    className="flex-1 px-2.5 sm:px-3 py-2 sm:py-2.5 bg-gray-50 border border-gray-200 rounded-r-lg text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-[#003d7a]"
+                    placeholder="82 123 4567"
+                  />
                 </div>
               </div>
               {/* Google Address Autocomplete */}
@@ -807,7 +773,7 @@ export default function CheckoutPage() {
 
             <button
               onClick={handleOrder}
-              disabled={isProcessing || !shipping.firstName || !shipping.email || !shipping.street || !shipping.city || !shipping.province || !shipping.postalCode}
+              disabled={isProcessing || !shipping.firstName || !shipping.email || !shipping.phone.trim() || !shipping.street || !shipping.city || !shipping.province || !shipping.postalCode}
               className="w-full flex items-center justify-center gap-2 py-3 bg-[#003d7a] hover:bg-blue-800 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium rounded-xl transition-colors"
             >
               {isProcessing ? (
@@ -841,14 +807,6 @@ export default function CheckoutPage() {
         </div>
         </div>
       </div>
-      {authModal && (
-        <AuthModal
-          mode={authModal}
-          onClose={() => setAuthModal(null)}
-          onSwitchMode={(m) => setAuthModal(m)}
-          redirectTo="/checkout"
-        />
-      )}
     </>
   );
 }
