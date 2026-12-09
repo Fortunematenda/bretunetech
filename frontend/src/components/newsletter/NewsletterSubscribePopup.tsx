@@ -21,6 +21,10 @@ function shouldSkipPath(pathname: string | null): boolean {
   if (pathname.startsWith('/newsletter/')) return true;
   if (pathname.startsWith('/checkout')) return true;
   if (pathname.startsWith('/account')) return true;
+  if (pathname.startsWith('/cart')) return true;
+  if (pathname.startsWith('/quote')) return true;
+  // Product pages: don't cover the buy box / sticky Add to Cart bar.
+  if (pathname.startsWith('/products/') && pathname.split('/').filter(Boolean).length >= 2 && pathname.split('/')[2] !== 'category') return true;
   return false;
 }
 

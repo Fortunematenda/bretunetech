@@ -395,11 +395,12 @@ export default function Navbar() {
             <TrackedPhoneLink
               location="header_desktop"
               href={`tel:${brand.phone.replace(/\s/g, '')}`}
-              className="hidden lg:flex items-center gap-1.5 text-sm font-semibold text-gray-700 hover:text-[#003d7a] whitespace-nowrap"
+              className="flex items-center gap-1.5 text-sm font-semibold text-gray-700 hover:text-[#003d7a] whitespace-nowrap"
               aria-label={`Call ${brand.name} on ${brand.phone}`}
+              title={brand.phone}
             >
-              <Phone className="w-4 h-4" aria-hidden="true" />
-              {brand.phone}
+              <Phone className="w-5 h-5" aria-hidden="true" />
+              <span className="hidden 2xl:inline">{brand.phone}</span>
             </TrackedPhoneLink>
             <Link
               href="/quote"
@@ -471,7 +472,7 @@ export default function Navbar() {
             ) : (
               <div className="flex items-center gap-3 text-sm">
                 <button onClick={() => setAuthModal('login')} className="text-gray-700 hover:text-[#003d7a] font-medium">Login</button>
-                <button onClick={() => setAuthModal('register')} className="text-gray-700 hover:text-[#003d7a]">Register</button>
+                <button onClick={() => setAuthModal('register')} className="hidden xl:inline text-gray-700 hover:text-[#003d7a]">Register</button>
               </div>
             )}
             <Link href="/account/wishlist" className="relative text-gray-700 hover:text-[#003d7a]">
