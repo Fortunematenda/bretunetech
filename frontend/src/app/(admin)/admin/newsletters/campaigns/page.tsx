@@ -131,7 +131,12 @@ export default function CampaignsPage() {
         subject: 'BretuneTech update',
         audience: { consentOnly: true, activity: 'all' },
         blocks: [
-          { type: 'hero', headline: 'BretuneTech update', subhead: 'Enterprise technology for South Africa' },
+          {
+            type: 'hero',
+            headline: 'BretuneTech update',
+            subhead: 'Enterprise technology for South Africa',
+            imageUrl: '/assets/hero/combined.png',
+          },
           { type: 'cta', label: 'Explore Products & Services', href: '/', sublabel: 'www.bretunetech.com' },
         ],
       });

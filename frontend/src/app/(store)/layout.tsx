@@ -6,6 +6,7 @@ import SideAdsWrapper from '@/components/layout/SideAdsWrapper';
 import WhatsAppChat from '@/components/ui/WhatsAppChat';
 import { PageTracker } from '@/components/analytics/PageTracker';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
+import NewsletterSubscribePopup from '@/components/newsletter/NewsletterSubscribePopup';
 
 export default function StoreLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -21,8 +22,12 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
           {children}
         </SideAdsWrapper>
       </main>
-      <div className="hidden md:block"><Footer /></div>
+      {/* Footer was desktop-only, which hid newsletter subscribe on mobile */}
+      <div className="pb-20 md:pb-0">
+        <Footer />
+      </div>
       <MobileBottomNav />
+      <NewsletterSubscribePopup />
       <WhatsAppChat />
       <PageTracker />
     </div>

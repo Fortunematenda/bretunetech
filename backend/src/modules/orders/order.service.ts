@@ -171,7 +171,28 @@ function generateInvoicePDF(order: any, user: any, address: any, businessSetting
 }
 
 export class OrderService {
+  /** For PayFast orders, attach the signed form the browser must post to PayFast. */
+  async withPaymentRedirect<T extends { id: string; orderNumber: string; totalPrice: number; paymentMethod: string }>(
+    order: T,
+    customer: { firstName?: string | null; lastName?: string | null; email: string },
+  ) {
+    if (order.paymentMethod !== 'PAYFAST') return order;
+    const { buildPayFastCheckout } = await import('../payments/payfast');
+    return { ...order, payment: buildPayFastCheckout({ ...order, customer }) };
+  }
+
   async createOrder(userId: string, dto: CreateOrderDto) {
+    // Only accept online methods that are actually live, so no order gets stuck unpaid.
+    if (dto.paymentMethod === 'OZOW') {
+      throw new BadRequestError('Ozow is not available yet. Please choose another payment method.');
+    }
+    if (dto.paymentMethod === 'PAYFAST') {
+      const { isPayFastEnabled } = await import('../payments/payfast');
+      if (!isPayFastEnabled()) {
+        throw new BadRequestError('Card payments are not available yet. Please choose EFT.');
+      }
+    }
+
     // Idempotency check - prevent duplicate orders
     if (dto.idempotencyKey) {
       const existing = processedOrders.get(dto.idempotencyKey);
@@ -226,7 +247,13 @@ export class OrderService {
       return sum;
     }, 0);
 
-    const shippingCost = subtotal >= 1500 ? 0 : 99;
+    // Use the admin-configured delivery settings so cart, checkout and order totals always match.
+    const { adminService } = await import('../admin/admin.service');
+    const shippingSettings = await adminService.getShippingSettings();
+    const shippingCost =
+      shippingSettings.enableFreeShipping && subtotal >= shippingSettings.freeShippingThreshold
+        ? 0
+        : shippingSettings.standardFee;
     const totalPrice = subtotal + shippingCost;
 
     // Create order + decrement stock in a transaction

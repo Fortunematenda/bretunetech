@@ -61,10 +61,7 @@ export default function MobileProductSummary({
   };
 
   useEffect(() => {
-    if (!token) {
-      setDeliverTo(DEFAULT_DELIVER_TO);
-      return;
-    }
+    if (!token) return; // signed-out shoppers see DEFAULT_DELIVER_TO
     let cancelled = false;
     addressesApi
       .list(token)
@@ -178,42 +175,38 @@ export default function MobileProductSummary({
         </div>
       )}
 
-      <div className="flex min-h-11 items-center gap-2.5 rounded-xl border border-slate-200 px-3">
-        <MapPin className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">
-          {requiresWarehouse && warehouseLocation
-            ? `Dispatch from: ${WAREHOUSES.find((w) => w.code === warehouseLocation)?.name}`
-            : requiresWarehouse
-              ? 'Select dispatch warehouse'
-              : `Deliver to: ${deliverTo}`}
-        </span>
-        <Link
-          href={token ? '/account/addresses' : '/delivery'}
-          className="shrink-0 text-sm font-semibold text-[#003d7a]"
-        >
-          {token ? 'Change' : 'Info'}
-        </Link>
-      </div>
-
-      {requiresWarehouse && !warehouseLocation && (
-        <div className="space-y-2">
-          {WAREHOUSES.map((wh) => {
-            const count = stockCounts[wh.code];
-            if (count <= 0) return null;
-            return (
-              <button
-                key={wh.code}
-                type="button"
-                onClick={() => setWarehouseLocation(wh.code)}
-                className="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-200 px-3.5 text-sm font-semibold text-slate-800"
-              >
-                <span>{wh.name}</span>
-                <span className="text-xs font-normal text-slate-500">{count} in stock</span>
-              </button>
-            );
-          })}
+      {requiresWarehouse ? (
+        <div>
+          <p className="mb-1.5 text-xs font-semibold text-slate-600">Ships from</p>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Dispatch warehouse">
+            {WAREHOUSES.map((wh) => {
+              const count = stockCounts[wh.code];
+              if (count <= 0) return null;
+              const selected = warehouseLocation === wh.code;
+              return (
+                <button
+                  key={wh.code}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setWarehouseLocation(wh.code)}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
+                    selected ? 'border-[#003d7a] bg-[#003d7a] text-white' : 'border-slate-200 bg-white text-slate-700'
+                  }`}
+                >
+                  {wh.name}
+                  <span className={`ml-1 font-normal ${selected ? 'text-white/75' : 'text-slate-400'}`}>({count})</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      )}
+      ) : inStock ? (
+        <p className="flex items-center gap-1.5 text-xs text-slate-500">
+          <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+          Deliver to: <span className="font-semibold text-slate-700">{token ? deliverTo : DEFAULT_DELIVER_TO}</span>
+        </p>
+      ) : null}
 
       <div className="flex items-center justify-between gap-4">
         <span className="text-sm font-semibold text-slate-900">Quantity</span>

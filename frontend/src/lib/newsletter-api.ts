@@ -22,7 +22,7 @@ async function adminJson<T = any>(path: string, init?: RequestInit): Promise<T> 
 
 export type EmailBlock =
   | { type: 'eyebrow'; text: string }
-  | { type: 'hero'; headline: string; subhead?: string; imageUrl?: string }
+  | { type: 'hero'; headline: string; subhead?: string; imageUrl: string }
   | { type: 'richtext'; html: string }
   | { type: 'features'; items: { imageUrl: string; title: string; text: string }[] }
   | { type: 'products'; productSlugs: string[] }
@@ -33,7 +33,7 @@ export type EmailBlock =
   | { type: 'spacer'; height?: number }
   | { type: 'contact'; phone?: string; email?: string; address?: string; hours?: string }
   | { type: 'offer'; headline: string; detail: string; code?: string; expiresAt?: string }
-  | { type: 'project'; title: string; summary: string; imageUrl?: string; href?: string };
+  | { type: 'project'; title: string; summary: string; imageUrl: string; href?: string };
 
 export const HOLIDAY_NEWSLETTER_BLOCKS: EmailBlock[] = [
   { type: 'eyebrow', text: 'DECEMBER 2026 NEWSLETTER' },
@@ -42,6 +42,7 @@ export const HOLIDAY_NEWSLETTER_BLOCKS: EmailBlock[] = [
     headline: 'Keep Your Home & Business Connected This Holiday Season',
     subhead:
       'Discover reliable CCTV, Wi-Fi and networking solutions to help protect your property and keep you connected.',
+    imageUrl: '/assets/hero/combined.png',
   },
   {
     type: 'features',

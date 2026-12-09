@@ -18,7 +18,11 @@ router.post(
   validate(createOrderSchema),
   asyncHandler(async (req: Request, res: Response) => {
     const order = await orderService.createOrder(req.user!.userId, req.body);
-    res.status(201).json(order);
+    const customer = await prisma.user.findUnique({
+      where: { id: req.user!.userId },
+      select: { firstName: true, lastName: true, email: true },
+    });
+    res.status(201).json(customer ? await orderService.withPaymentRedirect(order, customer) : order);
   })
 );
 

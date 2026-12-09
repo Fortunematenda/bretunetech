@@ -14,7 +14,6 @@ import {
   MessageCircle,
   FileText,
   Mail,
-  Clock3,
   Rocket,
   ShieldCheck,
 } from 'lucide-react';
@@ -29,6 +28,18 @@ import { Separator } from '@/components/ui/separator';
 import { iconSize } from '@/lib/icons';
 
 const DEFAULT_DELIVER_TO = brand.location;
+
+/** Link to the quote form, prefilled with this product (and why they are asking). */
+export function productQuoteHref(
+  product: { slug: string; name: string; sku?: string | null },
+  reason: 'out-of-stock' | 'quote',
+  quantity?: number,
+) {
+  const params = new URLSearchParams({ product: product.slug, productName: product.name, reason });
+  if (product.sku) params.set('sku', product.sku);
+  if (quantity && quantity > 1) params.set('qty', String(quantity));
+  return `/quote?${params.toString()}`;
+}
 
 interface ProductPurchaseCardProps {
   product: {
@@ -91,7 +102,6 @@ export default function ProductPurchaseCard({
   inStock,
 }: ProductPurchaseCardProps) {
   const { token } = useAuthStore();
-  const [showWarehousePicker, setShowWarehousePicker] = useState(false);
   const [localAction, setLocalAction] = useState<'cart' | 'buy' | null>(null);
   const [deliverTo, setDeliverTo] = useState(DEFAULT_DELIVER_TO);
 
@@ -112,18 +122,9 @@ export default function ProductPurchaseCard({
   const canIncrease = quantity < maxQty;
   const busy = localAction !== null || !canPurchase;
   const deliveryEstimate = formatDeliveryEstimate(product.shippingDays, requiresWarehouse);
-  const selectedWarehouse = WAREHOUSES.find((w) => w.code === warehouseLocation);
-  const deliverLabel = selectedWarehouse
-    ? `Dispatch from: ${selectedWarehouse.name}`
-    : requiresWarehouse
-      ? 'Select dispatch warehouse'
-      : `Deliver to: ${deliverTo}`;
 
   useEffect(() => {
-    if (!token) {
-      setDeliverTo(DEFAULT_DELIVER_TO);
-      return;
-    }
+    if (!token) return; // signed-out shoppers see DEFAULT_DELIVER_TO
     let cancelled = false;
     addressesApi
       .list(token)
@@ -216,51 +217,19 @@ export default function ProductPurchaseCard({
           </div>
         </div>
       ) : (
-        <p className="mt-4 text-sm font-semibold text-red-600">Currently out of stock</p>
-      )}
-
-      {/* 3. Processing message */}
-      {inStock && (
-        <div className="mt-4 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
-          <Clock3 aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-          <div>
-            <p className="text-sm font-semibold text-emerald-900">Order now to start processing</p>
-            <p className="mt-0.5 text-xs text-emerald-800">as soon as payment clears.</p>
-          </div>
+        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
+          <p className="text-sm font-semibold text-red-600">Currently out of stock</p>
+          <p className="mt-1 text-xs text-amber-900">
+            We can usually order this in for you. Send us a quick request and we&apos;ll confirm price and lead time.
+          </p>
         </div>
       )}
 
-      {/* 4. Delivery location */}
-      <div className="mt-3">
-        {requiresWarehouse ? (
-          <button
-            type="button"
-            onClick={() => setShowWarehousePicker((v) => !v)}
-            className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-slate-200 px-3.5 text-left transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2"
-          >
-            <MapPin aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-400" />
-            <span className={`min-w-0 flex-1 truncate text-sm font-semibold ${!warehouseLocation ? 'text-orange-700' : 'text-slate-900'}`}>
-              {deliverLabel}
-            </span>
-            <span className="text-sm font-semibold text-[#003d7a]">Change</span>
-          </button>
-        ) : (
-          <div className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-slate-200 px-3.5">
-            <MapPin aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-400" />
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">
-              Deliver to: {deliverTo}
-            </span>
-            <Link
-              href={token ? '/account/addresses' : '/delivery'}
-              className="text-sm font-semibold text-[#003d7a] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2 rounded"
-            >
-              {token ? 'Change' : 'Info'}
-            </Link>
-          </div>
-        )}
-
-        {requiresWarehouse && (showWarehousePicker || !warehouseLocation) && (
-          <div className="mt-2 space-y-2" role="listbox" aria-label="Dispatch warehouse">
+      {/* 3. Dispatch warehouse: one compact row of chips (pre-selected) */}
+      {requiresWarehouse ? (
+        <div className="mt-4">
+          <p id="dispatch-label" className="mb-1.5 text-xs font-semibold text-slate-600">Ships from</p>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="dispatch-label">
             {WAREHOUSES.map((wh) => {
               const count = stockCounts[wh.code];
               if (count <= 0) return null;
@@ -269,31 +238,28 @@ export default function ProductPurchaseCard({
                 <button
                   key={wh.code}
                   type="button"
-                  role="option"
-                  aria-selected={selected}
-                  onClick={() => {
-                    setWarehouseLocation(wh.code);
-                    setShowWarehousePicker(false);
-                  }}
-                  className={`flex min-h-11 w-full items-center justify-between rounded-xl border px-3.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2 ${
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setWarehouseLocation(wh.code)}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2 ${
                     selected
                       ? 'border-[#003d7a] bg-[#003d7a] text-white'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <MapPin aria-hidden="true" className="h-4 w-4" />
-                    {wh.name}
-                  </span>
-                  <span className={`text-xs font-normal ${selected ? 'text-white/80' : 'text-slate-500'}`}>
-                    {count} in stock
-                  </span>
+                  {wh.name}
+                  <span className={`ml-1 font-normal ${selected ? 'text-white/75' : 'text-slate-400'}`}>({count})</span>
                 </button>
               );
             })}
           </div>
-        )}
-      </div>
+        </div>
+      ) : inStock ? (
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+          <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
+          Deliver to: <span className="font-semibold text-slate-700">{token ? deliverTo : DEFAULT_DELIVER_TO}</span>
+        </p>
+      ) : null}
 
       {/* 5. Divider */}
       <Separator className="my-5" />
@@ -335,7 +301,16 @@ export default function ProductPurchaseCard({
         </div>
       </div>
 
-      {/* 7. Primary action */}
+      {/* 7. Primary action (out of stock: capture the lead instead of a dead button) */}
+      {!inStock ? (
+        <Link
+          href={productQuoteHref(product, 'out-of-stock', quantity)}
+          className={`${storeButton.cart} mt-5`}
+        >
+          <FileText aria-hidden="true" className={iconSize.lg} />
+          Request this item
+        </Link>
+      ) : (
       <button
         type="button"
         onClick={handleAddToCart}
@@ -364,6 +339,7 @@ export default function ProductPurchaseCard({
           </>
         )}
       </button>
+      )}
 
       {/* 8. Secondary actions */}
       <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -401,19 +377,6 @@ export default function ProductPurchaseCard({
         </button>
       </div>
 
-      {/* 9. Trust indicators */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-slate-500">
-        <span className="inline-flex items-center gap-1.5">
-          <Rocket aria-hidden="true" className="h-3.5 w-3.5" />
-          Fast dispatch
-        </span>
-        <span aria-hidden="true" className="text-slate-300">•</span>
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />
-          Secure checkout
-        </span>
-      </div>
-
       <Separator className="my-5" />
 
       {/* 10. Help */}
@@ -435,17 +398,13 @@ export default function ProductPurchaseCard({
             <MessageCircle aria-hidden="true" className="h-4 w-4" />
             WhatsApp
           </TrackedWhatsAppLink>
-          <a
-            href={`mailto:${brand.emailSales}?subject=${encodeURIComponent(
-              `Quote request: ${product.name}`
-            )}&body=${encodeURIComponent(
-              `Hi BretuneTech,\n\nI'd like a quote for the following:\n\nProduct: ${product.name}${product.sku ? ` (SKU: ${product.sku})` : ''}\nLink: ${brand.website}/products/${product.slug}\n\nQuantity needed: \nDo you offer installation? \nDelivery location: \n\nThank you.`
-            )}`}
+          <Link
+            href={productQuoteHref(product, 'quote', quantity)}
             className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-[#003d7a] bg-white px-2 text-xs font-semibold text-[#003d7a] transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2"
           >
             <FileText aria-hidden="true" className="h-4 w-4" />
             Quote
-          </a>
+          </Link>
           <a
             href="/contact"
             className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2"

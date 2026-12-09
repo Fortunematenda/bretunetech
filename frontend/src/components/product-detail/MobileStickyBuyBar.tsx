@@ -1,6 +1,7 @@
 'use client';
 
-import { Check, Loader2, ShoppingCart } from 'lucide-react';
+import Link from 'next/link';
+import { Check, FileText, Loader2, ShoppingCart } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 
 interface MobileStickyBuyBarProps {
@@ -11,6 +12,8 @@ interface MobileStickyBuyBarProps {
   addedToCart: boolean;
   isAdding: boolean;
   onAddToCart: () => void;
+  /** When out of stock, the button links here (quote request) instead of being disabled. */
+  quoteHref?: string;
 }
 
 export default function MobileStickyBuyBar({
@@ -21,6 +24,7 @@ export default function MobileStickyBuyBar({
   addedToCart,
   isAdding,
   onAddToCart,
+  quoteHref,
 }: MobileStickyBuyBarProps) {
   const busy = isAdding || !canPurchase || addedToCart;
 
@@ -40,6 +44,15 @@ export default function MobileStickyBuyBar({
             </p>
           )}
         </div>
+        {!inStock && quoteHref ? (
+          <Link
+            href={quoteHref}
+            className="inline-flex min-h-12 min-w-[9.5rem] flex-[1.2] items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" />
+            Request this item
+          </Link>
+        ) : (
         <button
           type="button"
           onClick={onAddToCart}
@@ -68,6 +81,7 @@ export default function MobileStickyBuyBar({
             </>
           )}
         </button>
+        )}
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import { renderBlocksToHtml } from './newsletter.render';
 import { AmbiguousSendError, assertNewsletterProviderConfigured, sendNewsletterEmail } from './newsletter.provider';
 import { auditNewsletter } from './newsletter.audit';
 import type { EmailBlock, NewsletterAudience } from './newsletter.types';
+import { ensureEmailBlockImages } from './newsletter.images';
 import { Prisma } from '../../../generated/prisma/client';
 import { mailer } from '../../lib/mailer';
 import {
@@ -527,6 +528,7 @@ export class NewsletterService {
     },
     actorId?: string,
   ) {
+    const blocks = ensureEmailBlockImages(data.blocks).blocks;
     const campaign = await prisma.newsletterCampaign.create({
       data: {
         title: data.title,
@@ -535,7 +537,7 @@ export class NewsletterService {
         fromName: data.fromName || newsletterConfig.fromName,
         fromEmail: data.fromEmail || newsletterConfig.fromEmail,
         audience: data.audience as unknown as Prisma.InputJsonValue,
-        blocks: data.blocks as unknown as Prisma.InputJsonValue,
+        blocks: blocks as unknown as Prisma.InputJsonValue,
         monthKey: data.monthKey,
         scheduledAt: data.scheduledAt,
         status: 'DRAFT',
@@ -578,6 +580,14 @@ export class NewsletterService {
       data.fromEmail !== undefined;
 
     const patch: Prisma.NewsletterCampaignUpdateInput = { ...data };
+    if (patch.blocks !== undefined && Array.isArray(patch.blocks)) {
+      patch.blocks = ensureEmailBlockImages(patch.blocks as EmailBlock[]).blocks as unknown as Prisma.InputJsonValue;
+    } else if (patch.blocks && typeof patch.blocks === 'object' && 'set' in (patch.blocks as object)) {
+      const setVal = (patch.blocks as { set?: unknown }).set;
+      if (Array.isArray(setVal)) {
+        (patch.blocks as { set: unknown }).set = ensureEmailBlockImages(setVal as EmailBlock[]).blocks;
+      }
+    }
     // Invalidate approval whenever approved content or audience changes.
     if (contentTouched && (existing.status === 'APPROVED' || existing.status === 'SCHEDULED')) {
       patch.status = 'DRAFT';
@@ -714,12 +724,13 @@ export class NewsletterService {
     actorId?: string,
   ) {
     await this.getTemplate(id);
+    const blocks = data.blocks ? ensureEmailBlockImages(data.blocks).blocks : undefined;
     const updated = await prisma.newsletterTemplate.update({
       where: { id },
       data: {
         ...data,
         audience: data.audience as Prisma.InputJsonValue | undefined,
-        blocks: data.blocks as Prisma.InputJsonValue | undefined,
+        blocks: blocks as Prisma.InputJsonValue | undefined,
       },
     });
     await auditNewsletter('update', 'template', id, actorId ?? null);
@@ -855,7 +866,7 @@ export class NewsletterService {
     const listUnsub = sub
       ? `<${newsletterConfig.apiPublicUrl}/newsletter/unsubscribe/one-click?id=${encodeURIComponent(sub.id)}&token=${encodeURIComponent(signUnsubscribeToken(sub.id))}>`
       : undefined;
-    await sendNewsletterEmail(
+    const providerResult = await sendNewsletterEmail(
       {
         to,
         subject: `[TEST] ${campaign.subject}`,
@@ -873,8 +884,16 @@ export class NewsletterService {
       },
       { force: true },
     );
-    await auditNewsletter('test_send', 'campaign', campaignId, actorId ?? null, { to });
-    return { sent: true };
+    await auditNewsletter('test_send', 'campaign', campaignId, actorId ?? null, {
+      to,
+      providerMessageId: providerResult.providerMessageId,
+      mode: providerResult.mode,
+    });
+    return {
+      sent: true,
+      providerMessageId: providerResult.providerMessageId,
+      mode: providerResult.mode,
+    };
   }
 
   /**
@@ -1754,7 +1773,12 @@ export class NewsletterService {
         status: 'DRAFT',
         monthKey,
         blocks: [
-          { type: 'hero', headline: 'BretuneTech Monthly', subhead: 'Products and services for South African networks' },
+          {
+            type: 'hero',
+            headline: 'BretuneTech Monthly',
+            subhead: 'Products and services for South African networks',
+            imageUrl: '/assets/hero/combined.png',
+          },
           { type: 'category', categorySlug: 'networking', limit: 4 },
           { type: 'cta', label: 'Shop networking gear', href: '/products/category/networking' },
         ],

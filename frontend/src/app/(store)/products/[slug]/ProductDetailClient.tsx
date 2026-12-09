@@ -14,7 +14,7 @@ import { categoryPath } from '@/lib/category-seo';
 import { getProductReviews, Review, ReviewStats } from '@/lib/reviews-api';
 import ProductGallery from '@/components/product-detail/ProductGallery';
 import ProductInfoCenter from '@/components/product-detail/ProductInfoCenter';
-import ProductPurchaseCard from '@/components/product-detail/ProductPurchaseCard';
+import ProductPurchaseCard, { productQuoteHref } from '@/components/product-detail/ProductPurchaseCard';
 import ProductTabs from '@/components/product-detail/ProductTabs';
 import RelatedProducts from '@/components/product-detail/RelatedProducts';
 import MobileAccordion from '@/components/product-detail/MobileAccordion';
@@ -58,7 +58,20 @@ export default function ProductDetailClient({ initialProduct }: { initialProduct
   const { token, user } = useAuthStore();
   const { addItem: addToStore, removeItem: removeFromStore, isInWishlist: checkStoreWishlist } = useWishlistStore();
   const [quantity, setQuantity] = useState(1);
-  const [warehouseLocation, setWarehouseLocation] = useState<'CPT' | 'JHB' | 'DBN' | undefined>(undefined);
+  // Pre-select a dispatch warehouse so Add to Cart works straight away:
+  // Cape Town first (home base), otherwise whichever has the most stock.
+  const [warehouseLocation, setWarehouseLocation] = useState<'CPT' | 'JHB' | 'DBN' | undefined>(() => {
+    const counts = {
+      CPT: initialProduct.stockCpt ?? 0,
+      JHB: initialProduct.stockJhb ?? 0,
+      DBN: initialProduct.stockDbn ?? 0,
+    };
+    if (counts.CPT > 0) return 'CPT';
+    const best = (Object.entries(counts) as ['CPT' | 'JHB' | 'DBN', number][])
+      .filter(([, n]) => n > 0)
+      .sort((a, b) => b[1] - a[1])[0];
+    return best ? best[0] : undefined;
+  });
   const [addedToCart, setAddedToCart] = useState(false);
   const [isInWishlist, setIsInWishlist] = useState(false);
   const [isWishlistLoading, setIsWishlistLoading] = useState(false);
@@ -393,6 +406,7 @@ export default function ProductDetailClient({ initialProduct }: { initialProduct
           addedToCart={addedToCart}
           isAdding={false}
           onAddToCart={handleAddToCart}
+          quoteHref={productQuoteHref(product, 'out-of-stock')}
         />
       </div>
 

@@ -286,7 +286,7 @@ export const cartApi = {
 
 // Orders
 export const ordersApi = {
-  create: (token: string, data: { addressId?: string; paymentMethod?: string; notes?: string }) =>
+  create: (token: string, data: { addressId?: string; paymentMethod?: string; notes?: string; idempotencyKey?: string }) =>
     fetchApi<any>('/orders', { method: 'POST', token, body: JSON.stringify(data) }),
   list: (token: string) => fetchApi<any[]>('/orders', { token }),
   getById: (token: string, id: string) => fetchApi<any>(`/orders/${id}`, { token }),
@@ -695,4 +695,5 @@ export const googleIndexingApi = {
 export const publicApi = {
   getShippingSettings: () => fetchApi<{ standardFee: number; freeShippingThreshold: number; enableFreeShipping: boolean }>('/shipping-settings'),
   getAnnouncements: () => fetchApi<Array<{ icon: string; text: string }>>('/announcements'),
+  getPaymentMethods: () => fetchApi<{ eft: boolean; payfast: boolean; ozow: boolean }>('/payments/methods'),
 };

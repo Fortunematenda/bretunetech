@@ -175,7 +175,7 @@ describe('newsletter consent rules', () => {
         { type: 'spacer', height: 24 },
         { type: 'contact', email: 'sales@bretunetech.com' },
         { type: 'offer', headline: 'Deal', detail: 'Ask sales' },
-        { type: 'project', title: 'Site', summary: 'Completed install' },
+        { type: 'project', title: 'Site', summary: 'Completed install', imageUrl: '/assets/hero/installation.png' },
         { type: 'cta', label: 'Shop', href: '/products' },
       ],
     });

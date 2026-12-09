@@ -103,7 +103,7 @@ describe('newsletter integration', { skip: !enabled }, () => {
         fromEmail: 'newsletter@bretunetech.com',
         audience: { consentOnly: true, activity: 'all' },
         status: 'SENDING',
-        blocks: [{ type: 'hero', headline: 'Hi', subhead: 'Test' }],
+        blocks: [{ type: 'hero', headline: 'Hi', subhead: 'Test', imageUrl: '/assets/hero/combined.png' }],
       },
     });
     ids.campaign = campaign.id;
