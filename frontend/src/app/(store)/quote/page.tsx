@@ -79,9 +79,11 @@ function QuotePageContent() {
   const productSku = (searchParams.get('sku') || '').slice(0, 80);
   const productQty = Math.max(1, Math.min(9999, Number(searchParams.get('qty')) || 1));
   const isOutOfStockRequest = searchParams.get('reason') === 'out-of-stock';
-  const isProductQuote = !!productSlug && !!productName;
+  // Shopper searched and found nothing: ask us to source it.
+  const isSourcingRequest = searchParams.get('reason') === 'not-found' && !!productName && !productSlug;
+  const isProductQuote = !!productName && (!!productSlug || isSourcingRequest);
   const productLabel = isProductQuote
-    ? `${isOutOfStockRequest ? 'Out-of-stock request' : 'Product quote'}: ${productName}${productSku ? ` (SKU ${productSku})` : ''}`
+    ? `${isSourcingRequest ? 'Sourcing request' : isOutOfStockRequest ? 'Out-of-stock request' : 'Product quote'}: ${productName}${productSku ? ` (SKU ${productSku})` : ''}`
     : '';
   const [serviceError, setServiceError] = useState(false);
   const [selectedService, setSelectedService] = useState(
@@ -106,7 +108,9 @@ function QuotePageContent() {
       budget: '',
       urgency: '',
       message: isProductQuote
-        ? isOutOfStockRequest
+        ? isSourcingRequest
+          ? `I'm looking for "${productName}". Quantity: ${productQty}. Please let me know if you can supply it.`
+          : isOutOfStockRequest
           ? `I'd like to order ${productName}. Quantity: ${productQty}. Please let me know the price and lead time.`
           : `I'd like a quote for ${productName}. Quantity: ${productQty}. Delivery to: `
         : '',
@@ -124,7 +128,9 @@ function QuotePageContent() {
       ? serviceCatalog.find((s) => s.slug === selectedService)?.name || selectedService
       : productLabel;
     const productLine = isProductQuote
-      ? `Product: ${productName}${productSku ? ` (SKU ${productSku})` : ''}\nLink: ${brand.website}/products/${productSlug}\nQuantity: ${productQty}\n`
+      ? isSourcingRequest
+        ? `Looking for (no search results): ${productName}\nQuantity: ${productQty}\n`
+        : `Product: ${productName}${productSku ? ` (SKU ${productSku})` : ''}\nLink: ${brand.website}/products/${productSlug}\nQuantity: ${productQty}\n`
       : '';
     const message = `${productLine}Service: ${serviceLabel}\nBudget: ${values.budget || 'Not specified'}\nUrgency: ${values.urgency || 'Not specified'}\n\n${values.message}`;
 
@@ -149,7 +155,7 @@ function QuotePageContent() {
       setSubmittedName(values.name);
       setSubmittedEmail(values.email);
       setIsSuccess(true);
-      trackGenerateLead(isProductQuote ? (isOutOfStockRequest ? 'quote_out_of_stock' : 'quote_product') : 'quote');
+      trackGenerateLead(isProductQuote ? (isSourcingRequest ? 'quote_sourcing' : isOutOfStockRequest ? 'quote_out_of_stock' : 'quote_product') : 'quote');
       appToast.success('Quote request sent');
       reset();
     } catch (err: unknown) {
@@ -226,7 +232,7 @@ function QuotePageContent() {
                 <Package className={`${iconSize.lg} mt-0.5 shrink-0 text-primary`} aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-                    {isOutOfStockRequest ? 'Out-of-stock item' : 'Product quote'}
+                    {isSourcingRequest ? 'Item you are looking for' : isOutOfStockRequest ? 'Out-of-stock item' : 'Product quote'}
                   </p>
                   <p className="font-semibold text-foreground">{productName}</p>
                   <p className="text-xs text-muted-foreground">

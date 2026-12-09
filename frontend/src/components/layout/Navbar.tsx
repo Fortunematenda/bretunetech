@@ -9,6 +9,7 @@ import { ShoppingCart, Menu, X, User, Search, Heart, ChevronDown, LogOut, Packag
 import { TrackedPhoneLink } from '@/components/analytics/TrackedLinks';
 import MobileSidebar from '@/components/layout/MobileSidebar';
 import NavDrawer from '@/components/layout/NavDrawer';
+import SearchSuggestions, { saveRecentSearch } from '@/components/search/SearchSuggestions';
 import { useCartStore } from '@/store/cart-store';
 import { useWishlistStore } from '@/store/wishlist-store';
 import { useAuthStore } from '@/store/auth-store';
@@ -37,6 +38,7 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
+  const [searchTotal, setSearchTotal] = useState<number | null>(null);
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -61,6 +63,7 @@ export default function Navbar() {
     if (e) e.preventDefault();
     const q = searchQuery.trim();
     if (!q) return;
+    saveRecentSearch(q);
     router.push(`/products?search=${encodeURIComponent(q)}`);
     // Keep the query in the input (Takealot-style); just close suggestions / mobile sheet.
     setSearchResults([]);
@@ -72,7 +75,15 @@ export default function Navbar() {
     if (e.key === 'Enter') {
       e.preventDefault();
       handleSearch();
+    } else if (e.key === 'Escape') {
+      setShowSearchDropdown(false);
     }
+  };
+
+  const closeSearchPanels = () => {
+    if (searchQuery.trim().length >= 3) saveRecentSearch(searchQuery);
+    setShowSearchDropdown(false);
+    setMobileSearchOpen(false);
   };
   const { user, logout, token } = useAuthStore();
 
@@ -144,62 +155,30 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Search autocomplete — show options after 3 characters; match typed words via API
+  // Search autocomplete: after 3 characters, ask the API (it already ranks by relevance).
   useEffect(() => {
     const query = searchQuery.trim();
     if (query.length < 3) {
       setSearchResults([]);
-      setShowSearchDropdown(false);
+      setSearchTotal(null);
       setSearchLoading(false);
       return;
     }
 
     let cancelled = false;
     setSearchLoading(true);
-    setShowSearchDropdown(true);
 
     const timer = setTimeout(async () => {
       try {
-        const data = await productsApi.list({ search: query, limit: '15' });
+        const data = await productsApi.list({ search: query, limit: '12' });
         if (cancelled) return;
-        const products = ((data as any).products || []) as any[];
-        const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-        const synonyms: Record<string, string[]> = {
-          comp: ['computer', 'laptop', 'notebook', 'desktop', 'tower'],
-          computer: ['laptop', 'notebook', 'desktop', 'tower'],
-          computers: ['laptop', 'notebook', 'desktop', 'tower'],
-          computing: ['laptop', 'notebook', 'desktop'],
-        };
-        const noise = new Set(['compact', 'compatible', 'component', 'components', 'composite']);
-        const scoreProduct = (p: any) => {
-          const name = `${p.displayName || p.name || ''}`.toLowerCase();
-          const words = name.split(/[^a-z0-9]+/).filter(Boolean);
-          const cat = `${p.category?.name || ''} ${p.category?.slug || ''}`.toLowerCase();
-          const brand = `${p.brand?.name || ''}`.toLowerCase();
-          const sku = `${p.sku || ''}`.toLowerCase();
-          const haystack = `${name} ${cat}`;
-          return terms.reduce((score, term) => {
-            let s = score;
-            const extras = synonyms[term] || [];
-            const deviceHit = ['laptop', 'notebook', 'desktop', 'tower'].some((v) => haystack.includes(v));
-            if (deviceHit) s += 24;
-            else if (extras.some((v) => haystack.includes(v))) s += 8;
-            if (cat.startsWith(term) || cat.includes(term)) s += 8;
-            const wordHits = words.filter((w) => w.startsWith(term));
-            if (wordHits.some((w) => w.startsWith('computer'))) s += deviceHit ? 8 : 3;
-            else if (wordHits.some((w) => noise.has(w))) s += 1;
-            else if (wordHits.length) s += 6;
-            if (name.startsWith(term)) s += 5;
-            if (name.includes(term) && !wordHits.every((w) => noise.has(w))) s += 3;
-            if (brand.includes(term)) s += 2;
-            if (sku.includes(term)) s += 2;
-            return s;
-          }, 0);
-        };
-        const ranked = [...products].sort((a, b) => scoreProduct(b) - scoreProduct(a));
-        setSearchResults(ranked);
+        setSearchResults(((data as any).products || []) as any[]);
+        setSearchTotal(Number((data as any).pagination?.total ?? NaN) || null);
       } catch {
-        if (!cancelled) setSearchResults([]);
+        if (!cancelled) {
+          setSearchResults([]);
+          setSearchTotal(null);
+        }
       } finally {
         if (!cancelled) setSearchLoading(false);
       }
@@ -322,9 +301,9 @@ export default function Navbar() {
               type="text"
               placeholder="Search for products, brands..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onFocus={() => { if (searchQuery.trim().length >= 3) setShowSearchDropdown(true); }}
-              onClick={() => { if (searchQuery.trim().length >= 3) setShowSearchDropdown(true); }}
+              onChange={(e) => { setSearchQuery(e.target.value); setShowSearchDropdown(true); }}
+              onFocus={() => setShowSearchDropdown(true)}
+              onClick={() => setShowSearchDropdown(true)}
               onKeyDown={handleSearchKeyPress}
               autoComplete="off"
               className="flex-1 px-4 py-2 border border-gray-300 border-r-0 rounded-l-sm text-sm text-gray-700 focus:outline-none focus:border-[#003d7a]"
@@ -334,58 +313,18 @@ export default function Navbar() {
             </button>
 
             {/* Search Dropdown */}
-            {showSearchDropdown && searchQuery.trim().length >= 3 && (
-              <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-xl z-[1000] max-h-[500px] overflow-y-auto">
-                {searchLoading ? (
-                  <div className="p-4 text-center text-gray-500 text-sm">
-                    <Loader2 className="w-4 h-4 animate-spin mx-auto mb-2" />
-                    Searching...
-                  </div>
-                ) : searchResults.length > 0 ? (
-                  <>
-                    {searchResults.map((product) => (
-                      <Link
-                        key={product.id}
-                        href={`/products/${product.slug}`}
-                        onClick={() => { setSearchQuery(''); setShowSearchDropdown(false); }}
-                        className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 border-b border-gray-100 last:border-0"
-                      >
-                        <div className="w-10 h-10 bg-gray-100 rounded-lg overflow-hidden shrink-0">
-                          {product.images?.[0]?.url ? (
-                            <img src={product.images[0].url} alt={product.displayName || product.name} className="w-full h-full object-contain p-0.5" />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-gray-400">
-                              <Package className="w-4 h-4" />
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-900 line-clamp-2">{product.displayName || product.name}</p>
-                          {product.brand?.name && (
-                            <p className="text-[11px] text-gray-500 mt-0.5">{product.brand.name}</p>
-                          )}
-                        </div>
-                        <div className="text-right shrink-0">
-                          <p className="text-sm font-semibold text-[#003d7a]">
-                            R {Number(product.sellingPrice || 0).toLocaleString('en-ZA')}
-                          </p>
-                          {product.sku && <p className="text-[10px] text-gray-400 font-mono">{product.sku}</p>}
-                        </div>
-                      </Link>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => handleSearch()}
-                      className="w-full px-4 py-3 text-sm font-semibold text-[#003d7a] hover:bg-blue-50 text-left"
-                    >
-                      View all results for “{searchQuery.trim()}”
-                    </button>
-                  </>
-                ) : (
-                  <div className="p-4 text-center text-gray-500 text-sm">
-                    No products found for “{searchQuery.trim()}”
-                  </div>
-                )}
+            {showSearchDropdown && (
+              <div className="absolute top-full left-0 mt-1 w-full max-w-[880px] bg-white border border-gray-200 rounded-lg shadow-xl z-[1000] max-h-[70vh] overflow-y-auto">
+                <SearchSuggestions
+                  variant="desktop"
+                  query={searchQuery}
+                  loading={searchLoading}
+                  results={searchResults}
+                  total={searchTotal}
+                  onPickTerm={(term) => setSearchQuery(term)}
+                  onSeeAll={() => handleSearch()}
+                  onNavigate={closeSearchPanels}
+                />
               </div>
             )}
           </div>
@@ -772,62 +711,16 @@ export default function Navbar() {
               </div>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
-              {searchQuery.trim().length >= 3 ? (
-                searchLoading ? (
-                  <div className="py-10 text-center text-gray-400 text-sm">
-                    <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2" />
-                    Searching...
-                  </div>
-                ) : searchResults.length > 0 ? (
-                  <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-                    {searchResults.slice(0, 10).map((product) => (
-                      <Link
-                        key={product.id}
-                        href={`/products/${product.slug}`}
-                        onClick={() => { setSearchQuery(''); setShowSearchDropdown(false); setMobileSearchOpen(false); }}
-                        className="flex items-center gap-3 px-3 py-3 active:bg-gray-50 border-b border-gray-100 last:border-0"
-                      >
-                        <div className="w-10 h-10 bg-gray-100 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
-                          {product.images?.[0]?.url ? (
-                            <img src={product.images[0].url} alt={product.displayName || product.name} className="w-full h-full object-contain p-0.5" />
-                          ) : (
-                            <Package className="w-4 h-4 text-gray-400" />
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-[13px] font-medium text-gray-900 line-clamp-2 leading-snug">{product.displayName || product.name}</p>
-                          {product.brand?.name && (
-                            <p className="text-[11px] text-gray-500 mt-0.5">{product.brand.name}</p>
-                          )}
-                        </div>
-                        <p className="text-[12px] font-semibold text-[#003d7a] shrink-0">
-                          R {Number(product.sellingPrice || 0).toLocaleString('en-ZA')}
-                        </p>
-                      </Link>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => { handleSearch(); setMobileSearchOpen(false); }}
-                      className="w-full px-3 py-3 text-sm font-semibold text-[#003d7a] active:bg-blue-50 text-left border-t border-gray-100"
-                    >
-                      View all results
-                    </button>
-                  </div>
-                ) : (
-                  <div className="py-10 text-center text-gray-400">
-                    <Search className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                    <p className="text-sm">No products found for “{searchQuery.trim()}”</p>
-                  </div>
-                )
-              ) : searchQuery.trim().length > 0 ? (
-                <div className="py-6 text-center text-gray-400 text-sm">
-                  Type at least 3 characters to see suggestions
-                </div>
-              ) : (
-                <div className="py-6 text-center text-gray-400 text-sm">
-                  Search products, brands, and more
-                </div>
-              )}
+              <SearchSuggestions
+                variant="mobile"
+                query={searchQuery}
+                loading={searchLoading}
+                results={searchResults}
+                total={searchTotal}
+                onPickTerm={(term) => setSearchQuery(term)}
+                onSeeAll={() => handleSearch()}
+                onNavigate={() => { closeSearchPanels(); setSearchQuery(''); }}
+              />
             </div>
           </div>
         </>
