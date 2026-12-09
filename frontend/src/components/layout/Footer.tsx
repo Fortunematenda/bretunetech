@@ -48,13 +48,13 @@ export default async function Footer() {
           {/* Brand */}
           <div>
             <Link href="/" className="mb-4 flex items-center gap-3">
-              <div className="relative size-10 shrink-0">
+              <div className="relative size-11 shrink-0 overflow-hidden rounded-full bg-white ring-2 ring-white/30">
                 <Image
                   src="/assets/logo/logo.png"
                   alt="BretuneTech"
                   fill
-                  sizes="40px"
-                  className="object-contain"
+                  sizes="44px"
+                  className="object-cover"
                 />
               </div>
               <div>
