@@ -506,10 +506,10 @@ export default function Navbar() {
           </div>
 
           {/* Mobile right icons: search + bell (if logged in) + wishlist + cart */}
-          <div className="md:hidden flex items-center gap-2.5 ml-auto shrink-0">
+          <div className="md:hidden flex items-center gap-3.5 ml-auto shrink-0 pr-1">
             <Link
               href="/quote"
-              className="rounded-md bg-orange-500 px-2 py-1 text-[11px] font-bold text-white whitespace-nowrap"
+              className="hidden sm:inline-flex rounded-md bg-orange-500 px-2 py-1 text-[11px] font-bold text-white whitespace-nowrap"
             >
               Get Quote
             </Link>
@@ -521,13 +521,6 @@ export default function Navbar() {
             >
               <Phone className="w-5 h-5" aria-hidden="true" />
             </TrackedPhoneLink>
-            <button
-              onClick={() => setMobileSearchOpen(true)}
-              className="text-gray-700 p-0.5"
-              aria-label="Search"
-            >
-              <Search className="w-5 h-5" />
-            </button>
             {user && (unreadCount > 0 || notifications.length > 0) && (
               <div className="relative" ref={mobileNotifRef}>
                 <button
@@ -644,7 +637,7 @@ export default function Navbar() {
                 )}
               </div>
             )}
-            <Link href="/account/wishlist" className="relative text-gray-700">
+            <Link href="/account/wishlist" className="relative text-gray-700 hidden sm:inline-flex" aria-label="Wishlist">
               <Heart className="w-5 h-5" />
               {mounted && wishlistCount > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 min-w-[14px] h-3.5 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
@@ -652,8 +645,8 @@ export default function Navbar() {
                 </span>
               )}
             </Link>
-            <Link href="/cart" className="relative text-gray-700">
-              <ShoppingCart className="w-5 h-5" />
+            <Link href="/cart" className="relative text-gray-700" aria-label="Cart">
+              <ShoppingCart className="w-[22px] h-[22px]" />
               {mounted && itemCount > 0 && (
                 <motion.span key={itemCount} initial={{ scale: 0.4 }} animate={{ scale: [1.5, 1] }} transition={{ type: 'spring', stiffness: 500, damping: 12 }} className="absolute -top-1.5 -right-1.5 min-w-[14px] h-3.5 bg-orange-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
                   {itemCount}
@@ -661,6 +654,25 @@ export default function Navbar() {
               )}
             </Link>
           </div>
+        </div>
+
+        {/* Mobile row 2: full-width search + quote */}
+        <div className="sm:hidden flex items-center gap-2 px-3 pb-2.5">
+          <button
+            type="button"
+            onClick={() => setMobileSearchOpen(true)}
+            className="flex-1 min-w-0 flex items-center gap-2 h-10 px-3 rounded-full bg-gray-100 text-left text-[13px] text-gray-500 active:bg-gray-200"
+            aria-label="Search products"
+          >
+            <Search className="w-4 h-4 shrink-0 text-gray-500" />
+            <span className="truncate">Search routers, CCTV, UPS…</span>
+          </button>
+          <Link
+            href="/quote"
+            className="shrink-0 inline-flex items-center h-10 px-3.5 rounded-full bg-orange-500 text-[12px] font-bold text-white active:bg-orange-600"
+          >
+            Get Quote
+          </Link>
         </div>
       </div>
 
