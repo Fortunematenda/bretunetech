@@ -270,7 +270,7 @@ export default function Navbar() {
   return (
     <header
       className={`sticky top-0 overflow-visible ${
-        mobileSearchOpen || notifOpen ? 'z-[1400]' : 'z-50'
+        mobileSearchOpen || notifOpen || mobileMenuOpen ? 'z-[1400]' : 'z-50'
       }`}
     >
 
