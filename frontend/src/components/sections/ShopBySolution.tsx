@@ -47,18 +47,20 @@ const ShopBySolution = () => {
     };
   }, []);
 
-  if (!items.length) return null;
+  // One or two lonely cards look broken; show the section only when there is a real choice.
+  // (Enable more solutions in Admin → Shop Solutions; only solutions with products are returned.)
+  if (items.length < 3) return null;
 
   return (
-    <section className="py-10 px-4 sm:px-6 lg:px-8 bg-gray-50 border-t border-gray-100">
-      <div className="max-w-7xl mx-auto">
+    <section className="relative overflow-hidden py-10 px-4 sm:px-6 lg:px-8 bg-gray-50 border-t border-gray-100">
+      <div className="relative z-[2] max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">{sectionTitle}</h2>
             <p className="text-sm text-gray-500 mt-0.5">{sectionSubtitle}</p>
           </div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className={`grid grid-cols-2 sm:grid-cols-3 gap-4 ${items.length >= 6 ? 'lg:grid-cols-6' : items.length === 5 ? 'lg:grid-cols-5' : items.length === 4 ? 'lg:grid-cols-4' : ''}`}>
           {items.map((sol) => {
             const Icon = ICON_MAP[sol.icon] || Wifi;
             const color = sol.color || 'bg-blue-500';

@@ -138,8 +138,8 @@ const DailyDeals = () => {
               </div>
               <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-red-700 transform rotate-45" />
             </div>
-            <div className="hidden sm:flex items-center gap-1 px-3 py-1 bg-amber-400 text-amber-900 text-xs font-bold rounded-full animate-pulse">
-              <span className="w-2 h-2 bg-amber-600 rounded-full animate-ping" />
+            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-amber-400 text-amber-900 text-xs font-bold rounded-full">
+              <span className="w-1.5 h-1.5 bg-amber-700 rounded-full" />
               <span>LIMITED TIME</span>
             </div>
           </div>
@@ -171,17 +171,17 @@ const DailyDeals = () => {
 
         <div
           ref={scrollRef}
-          className="flex items-center gap-4 overflow-x-hidden"
+          className="flex items-stretch gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           style={{ scrollSnapType: 'x mandatory' }}
         >
           {products.map((product, index) => (
             <Link
               key={product.id}
               href={`/products/${product.slug}`}
-              className="shrink-0 w-1/2 sm:w-1/3 md:w-1/4 lg:w-1/5 group"
+              className="shrink-0 w-[calc(50%-6px)] sm:w-[calc(33.333%-8px)] md:w-[calc(25%-9px)] lg:w-[calc(20%-10px)] group"
               style={{ scrollSnapAlign: 'start' }}
             >
-              <div className="bg-white/90 backdrop-blur rounded-xl p-2 border border-red-200/50 hover:shadow-xl hover:border-red-400 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+              <div className="h-full bg-white rounded-xl p-2.5 border border-red-100 hover:shadow-lg hover:border-red-300 hover:-translate-y-0.5 transition-all duration-200 relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
 
                 {index === 0 && (
@@ -192,11 +192,12 @@ const DailyDeals = () => {
                   </div>
                 )}
 
-                <div className="relative aspect-square bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg mb-2 overflow-hidden">
+                <div className="relative aspect-[4/3] bg-white rounded-lg mb-2 overflow-hidden">
                   <img
                     src={product.image}
                     alt={product.name}
-                    className="w-full h-full object-contain"
+                    loading="lazy"
+                    className="w-full h-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
                   />
                   {product.discount > 0 && (
                     <div className="absolute top-2 left-2">
@@ -207,7 +208,7 @@ const DailyDeals = () => {
                   )}
                 </div>
 
-                <h4 className="text-sm font-medium text-gray-900 mb-1 line-clamp-2 group-hover:text-red-600 transition-colors min-h-[2.5rem]">
+                <h4 className="text-[13px] font-medium leading-snug text-gray-900 mb-1 line-clamp-2 group-hover:text-red-600 transition-colors min-h-[2.4rem]">
                   {product.name}
                 </h4>
 
