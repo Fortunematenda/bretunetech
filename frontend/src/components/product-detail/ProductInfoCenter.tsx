@@ -41,6 +41,10 @@ const ASSURANCES = [
   },
 ] as const;
 
+const ASSURANCE_DETAILS: Record<string, string> = Object.fromEntries(
+  ASSURANCES.map((a) => [a.href, a.detail]),
+);
+
 export default function ProductInfoCenter({
   product,
   reviewStats,
@@ -160,16 +164,17 @@ export default function ProductInfoCenter({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        {ASSURANCES.map(({ href, icon: Icon, title, detail }) => (
+      {/* Compact one-line assurances (was three large boxes) */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+        {ASSURANCES.map(({ href, icon: Icon, title }) => (
           <Link
             key={href}
             href={href}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 transition-colors hover:border-[#003d7a]/35 hover:bg-slate-50"
+            title={ASSURANCE_DETAILS[href]}
+            className="inline-flex items-center gap-1.5 hover:text-[#003d7a] hover:underline"
           >
-            <Icon className="mb-1.5 size-4 text-[#003d7a]" aria-hidden="true" />
-            <p className="text-xs font-semibold text-slate-900">{title}</p>
-            <p className="text-[11px] text-slate-500">{detail}</p>
+            <Icon className="size-3.5 text-[#003d7a]" aria-hidden="true" />
+            {title}
           </Link>
         ))}
       </div>
