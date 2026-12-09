@@ -1,5 +1,12 @@
 import prisma from '../../lib/prisma';
-import { CreateOrderDto } from './order.dto';
+import { CreateOrderDto, GuestOrderDto } from './order.dto';
+import { randomUUID } from 'crypto';
+
+/** Guest customers get a non-bcrypt marker hash, so password login can never succeed for them. */
+export const GUEST_PASSWORD_PREFIX = 'GUEST:';
+export function isGuestPasswordHash(hash: string | null | undefined) {
+  return !!hash && hash.startsWith(GUEST_PASSWORD_PREFIX);
+}
 import { BadRequestError, NotFoundError, ConflictError } from '../../lib/errors';
 import { generateOrderNumber } from '../../utils/slug';
 import { logger } from '../../lib/logger';
@@ -171,7 +178,91 @@ function generateInvoicePDF(order: any, user: any, address: any, businessSetting
 }
 
 export class OrderService {
+  /**
+   * Guest checkout. Creates (or reuses) a passwordless guest customer, fills their server cart
+   * from the submitted items, saves the delivery address and then runs the normal order flow,
+   * so stock checks, totals, notifications and invoices are identical to a signed-in order.
+   * An email that belongs to a real (password) account must sign in instead, so nobody can
+   * attach orders to someone else's account.
+   */
+  async createGuestOrder(dto: GuestOrderDto) {
+    const { cartService } = await import('../cart/cart.service');
+    const { addressService } = await import('../addresses/address.service');
+
+    const existing = await prisma.user.findUnique({ where: { email: dto.email } });
+    if (existing && (existing.isDeleted || !isGuestPasswordHash(existing.passwordHash) || existing.role !== 'CUSTOMER')) {
+      throw new ConflictError('An account with this email already exists. Please sign in to place your order.');
+    }
+
+    const user = existing
+      ? await prisma.user.update({
+          where: { id: existing.id },
+          data: { firstName: dto.firstName, lastName: dto.lastName, phone: dto.phone || existing.phone },
+        })
+      : await prisma.user.create({
+          data: {
+            email: dto.email,
+            passwordHash: `${GUEST_PASSWORD_PREFIX}${randomUUID()}`,
+            firstName: dto.firstName,
+            lastName: dto.lastName,
+            phone: dto.phone,
+            isVerified: false,
+            acceptedTerms: true,
+            termsAcceptedAt: new Date(),
+          },
+        });
+
+    // Rebuild the guest's server cart from what they are checking out now.
+    await cartService.clearCart(user.id);
+    for (const item of dto.items) {
+      await cartService.addItem(user.id, {
+        productId: item.productId,
+        bundleId: item.bundleId,
+        quantity: item.quantity,
+        warehouseLocation: item.warehouseLocation,
+      });
+    }
+
+    const address = await addressService.createAddress(user.id, {
+      ...dto.address,
+      label: 'Shipping Address',
+      country: 'South Africa',
+      isDefault: false,
+    });
+
+    const order = await this.createOrder(user.id, {
+      addressId: address.id,
+      paymentMethod: dto.paymentMethod,
+      notes: dto.notes,
+      idempotencyKey: dto.idempotencyKey,
+    });
+
+    log.info('Guest order placed', { orderId: order.id, userId: user.id });
+    return { ...(await this.withPaymentRedirect(order, user)), guest: true };
+  }
+
+  /** For PayFast orders, attach the signed form the browser must post to PayFast. */
+  async withPaymentRedirect<T extends { id: string; orderNumber: string; totalPrice: number; paymentMethod: string }>(
+    order: T,
+    customer: { firstName?: string | null; lastName?: string | null; email: string },
+  ) {
+    if (order.paymentMethod !== 'PAYFAST') return order;
+    const { buildPayFastCheckout } = await import('../payments/payfast');
+    return { ...order, payment: buildPayFastCheckout({ ...order, customer }) };
+  }
+
   async createOrder(userId: string, dto: CreateOrderDto) {
+    // Only accept online methods that are actually live, so no order gets stuck unpaid.
+    if (dto.paymentMethod === 'OZOW') {
+      throw new BadRequestError('Ozow is not available yet. Please choose another payment method.');
+    }
+    if (dto.paymentMethod === 'PAYFAST') {
+      const { isPayFastEnabled } = await import('../payments/payfast');
+      if (!isPayFastEnabled()) {
+        throw new BadRequestError('Card payments are not available yet. Please choose EFT.');
+      }
+    }
+
     // Idempotency check - prevent duplicate orders
     if (dto.idempotencyKey) {
       const existing = processedOrders.get(dto.idempotencyKey);
@@ -226,7 +317,13 @@ export class OrderService {
       return sum;
     }, 0);
 
-    const shippingCost = subtotal >= 1500 ? 0 : 99;
+    // Use the admin-configured delivery settings so cart, checkout and order totals always match.
+    const { adminService } = await import('../admin/admin.service');
+    const shippingSettings = await adminService.getShippingSettings();
+    const shippingCost =
+      shippingSettings.enableFreeShipping && subtotal >= shippingSettings.freeShippingThreshold
+        ? 0
+        : shippingSettings.standardFee;
     const totalPrice = subtotal + shippingCost;
 
     // Create order + decrement stock in a transaction

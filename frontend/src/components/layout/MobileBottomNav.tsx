@@ -42,7 +42,7 @@ export default function MobileBottomNav() {
         {tabs.map(({ label, href, icon: Icon }) => {
           const active = isActive(href);
           const isCart = href === '/cart';
-          const isWishlist = href === '/wishlist';
+          const isWishlist = href === '/account/wishlist';
           const badge = isCart ? (mounted && itemCount > 0 ? itemCount : 0) : isWishlist ? (mounted && wishlistCount > 0 ? wishlistCount : 0) : 0;
 
           return (

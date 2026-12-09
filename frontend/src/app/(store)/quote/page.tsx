@@ -4,7 +4,7 @@ import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   Wifi, Cable, Camera, Router, Headset, Wrench, Radio,
-  MessageCircle, Send, CheckCircle, Loader2, Zap, Shield, Phone,
+  MessageCircle, Send, CheckCircle, Loader2, Zap, Shield, Phone, Package,
   type LucideIcon,
 } from 'lucide-react';
 import { brand, resolveServiceSlug, serviceCatalog } from '@/lib/brand';
@@ -73,6 +73,17 @@ type QuoteFormValues = z.infer<typeof quoteSchema>;
 function QuotePageContent() {
   const searchParams = useSearchParams();
   const requested = resolveServiceSlug(searchParams.get('service') || '');
+  // Product quote / out-of-stock request coming from a product page
+  const productSlug = (searchParams.get('product') || '').slice(0, 200);
+  const productName = (searchParams.get('productName') || '').slice(0, 200);
+  const productSku = (searchParams.get('sku') || '').slice(0, 80);
+  const productQty = Math.max(1, Math.min(9999, Number(searchParams.get('qty')) || 1));
+  const isOutOfStockRequest = searchParams.get('reason') === 'out-of-stock';
+  const isProductQuote = !!productSlug && !!productName;
+  const productLabel = isProductQuote
+    ? `${isOutOfStockRequest ? 'Out-of-stock request' : 'Product quote'}: ${productName}${productSku ? ` (SKU ${productSku})` : ''}`
+    : '';
+  const [serviceError, setServiceError] = useState(false);
   const [selectedService, setSelectedService] = useState(
     serviceCatalog.some((s) => s.slug === requested) ? requested : '',
   );
@@ -94,18 +105,28 @@ function QuotePageContent() {
       company: '',
       budget: '',
       urgency: '',
-      message: '',
+      message: isProductQuote
+        ? isOutOfStockRequest
+          ? `I'd like to order ${productName}. Quantity: ${productQty}. Please let me know the price and lead time.`
+          : `I'd like a quote for ${productName}. Quantity: ${productQty}. Delivery to: `
+        : '',
     },
   });
 
   const onSubmit = handleSubmit(async (values) => {
-    if (!selectedService) {
+    if (!selectedService && !isProductQuote) {
+      setServiceError(true);
       appToast.error('Please select a service.');
       return;
     }
 
-    const serviceLabel = serviceCatalog.find((s) => s.slug === selectedService)?.name || selectedService;
-    const message = `Service: ${serviceLabel}\nBudget: ${values.budget || 'Not specified'}\nUrgency: ${values.urgency || 'Not specified'}\n\n${values.message}`;
+    const serviceLabel = selectedService
+      ? serviceCatalog.find((s) => s.slug === selectedService)?.name || selectedService
+      : productLabel;
+    const productLine = isProductQuote
+      ? `Product: ${productName}${productSku ? ` (SKU ${productSku})` : ''}\nLink: ${brand.website}/products/${productSlug}\nQuantity: ${productQty}\n`
+      : '';
+    const message = `${productLine}Service: ${serviceLabel}\nBudget: ${values.budget || 'Not specified'}\nUrgency: ${values.urgency || 'Not specified'}\n\n${values.message}`;
 
     try {
       const res = await fetch(`${API_URL}/contact`, {
@@ -117,6 +138,8 @@ function QuotePageContent() {
           phone: values.phone,
           company: values.company,
           service: serviceLabel,
+          budget: values.budget || undefined,
+          urgency: values.urgency || undefined,
           message,
         }),
       });
@@ -126,7 +149,7 @@ function QuotePageContent() {
       setSubmittedName(values.name);
       setSubmittedEmail(values.email);
       setIsSuccess(true);
-      trackGenerateLead('quote');
+      trackGenerateLead(isProductQuote ? (isOutOfStockRequest ? 'quote_out_of_stock' : 'quote_product') : 'quote');
       appToast.success('Quote request sent');
       reset();
     } catch (err: unknown) {
@@ -187,7 +210,9 @@ function QuotePageContent() {
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-semibold text-primary">
           <Zap className={iconSize.md} aria-hidden="true" /> Free Quote — No Obligation
         </div>
-        <h1 className="mb-3 text-3xl font-bold text-foreground sm:text-4xl">Get a Quote</h1>
+        <h1 className="mb-3 text-3xl font-bold text-foreground sm:text-4xl">
+          {isOutOfStockRequest ? 'Request This Item' : 'Get a Quote'}
+        </h1>
         <p className="mx-auto max-w-xl text-sm text-muted-foreground sm:text-base">
           Tell us what you need. We&apos;ll scope it, price it, and get back to you within one business day.
         </p>
@@ -195,6 +220,22 @@ function QuotePageContent() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          {isProductQuote && (
+            <Card className="border-primary/30 bg-primary/5 shadow-sm">
+              <CardContent className="flex items-start gap-3 p-4">
+                <Package className={`${iconSize.lg} mt-0.5 shrink-0 text-primary`} aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                    {isOutOfStockRequest ? 'Out-of-stock item' : 'Product quote'}
+                  </p>
+                  <p className="font-semibold text-foreground">{productName}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {productSku ? `SKU ${productSku} · ` : ''}Quantity {productQty}. Selecting a service below is optional.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
           <Card className="shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
@@ -213,7 +254,10 @@ function QuotePageContent() {
                     <button
                       key={svc.slug}
                       type="button"
-                      onClick={() => setSelectedService(svc.slug)}
+                      onClick={() => {
+                        setSelectedService(selectedService === svc.slug && isProductQuote ? '' : svc.slug);
+                        setServiceError(false);
+                      }}
                       className={`flex flex-col items-center gap-2 rounded-xl border p-3 text-center text-xs font-medium transition-all ${
                         active
                           ? 'border-primary bg-primary/5 text-primary'
@@ -226,6 +270,9 @@ function QuotePageContent() {
                   );
                 })}
               </div>
+              {serviceError && (
+                <p className="mt-2 text-xs text-destructive">Please select the service you need.</p>
+              )}
             </CardContent>
           </Card>
 
@@ -259,7 +306,7 @@ function QuotePageContent() {
                     {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="quote-phone">Phone</Label>
+                    <Label htmlFor="quote-phone">Phone / WhatsApp (fastest reply)</Label>
                     <Input id="quote-phone" type="tel" placeholder="Phone / WhatsApp Number" className="h-10 rounded-xl" {...register('phone')} />
                   </div>
                 </div>

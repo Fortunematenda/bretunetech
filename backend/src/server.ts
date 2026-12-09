@@ -20,6 +20,7 @@ import brandRoutes from './modules/brands/brand.controller';
 import bundleRoutes from './modules/bundles/bundle.controller';
 import cartRoutes from './modules/cart/cart.controller';
 import orderRoutes from './modules/orders/order.controller';
+import paymentRoutes from './modules/payments/payment.controller';
 import adminRoutes from './modules/admin/admin.controller';
 import contactRoutes from './modules/contact/contact.controller';
 import addressRoutes from './modules/addresses/address.controller';
@@ -84,6 +85,7 @@ app.use('/api/brands', brandRoutes);
 app.use('/api/bundles', bundleRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/payments', paymentRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/addresses', addressRoutes);
 app.use('/api/import', importRoutes);
@@ -135,7 +137,9 @@ app.get('/api/announcements', async (_req, res) => {
     const threshold = settings.freeShippingThreshold || 2000;
     
     res.json([
-      { icon: 'truck', text: `🚚 Free Delivery Over R${threshold}` },
+      ...(settings.enableFreeShipping
+        ? [{ icon: 'truck', text: `🚚 Free Delivery Over R${threshold}` }]
+        : []),
       { icon: 'clock', text: '⚡ Same Day Cape Town Dispatch' },
       { icon: 'headphones', text: '📞 24/7 Enterprise Support' },
     ]);

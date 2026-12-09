@@ -4,7 +4,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
-import { ShoppingCart, Menu, X, User, Search, Heart, ChevronDown, LogOut, Package, Settings, Loader2, Bell } from 'lucide-react';
+import { ShoppingCart, Menu, X, User, Search, Heart, ChevronDown, LogOut, Package, Settings, Loader2, Bell, Phone, FileText } from 'lucide-react';
+import { TrackedPhoneLink } from '@/components/analytics/TrackedLinks';
 import MobileSidebar from '@/components/layout/MobileSidebar';
 import NavDrawer from '@/components/layout/NavDrawer';
 import { useCartStore } from '@/store/cart-store';
@@ -390,6 +391,23 @@ export default function Navbar() {
 
           {/* Account + Cart */}
           <div className="hidden md:flex items-center gap-5 shrink-0 overflow-visible">
+            {/* Lead capture: phone + quote always visible on desktop */}
+            <TrackedPhoneLink
+              location="header_desktop"
+              href={`tel:${brand.phone.replace(/\s/g, '')}`}
+              className="hidden lg:flex items-center gap-1.5 text-sm font-semibold text-gray-700 hover:text-[#003d7a] whitespace-nowrap"
+              aria-label={`Call ${brand.name} on ${brand.phone}`}
+            >
+              <Phone className="w-4 h-4" aria-hidden="true" />
+              {brand.phone}
+            </TrackedPhoneLink>
+            <Link
+              href="/quote"
+              className="flex items-center gap-1.5 rounded-md bg-orange-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange-600 whitespace-nowrap"
+            >
+              <FileText className="w-4 h-4" aria-hidden="true" />
+              Get a Quote
+            </Link>
             {user ? (
               <div className="relative overflow-visible" ref={profileRef}>
                 <button
@@ -548,6 +566,20 @@ export default function Navbar() {
 
           {/* Mobile right icons: search + bell (if logged in) + wishlist + cart */}
           <div className="md:hidden flex items-center gap-2.5 ml-auto shrink-0">
+            <Link
+              href="/quote"
+              className="rounded-md bg-orange-500 px-2 py-1 text-[11px] font-bold text-white whitespace-nowrap"
+            >
+              Get Quote
+            </Link>
+            <TrackedPhoneLink
+              location="header_mobile"
+              href={`tel:${brand.phone.replace(/\s/g, '')}`}
+              className="text-gray-700 p-0.5"
+              aria-label={`Call ${brand.name}`}
+            >
+              <Phone className="w-5 h-5" aria-hidden="true" />
+            </TrackedPhoneLink>
             <button
               onClick={() => setMobileSearchOpen(true)}
               className="text-gray-700 p-0.5"

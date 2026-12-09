@@ -68,58 +68,21 @@ export class WhatsAppPaymentProvider implements PaymentProvider {
   }
 }
 
-// PayFast placeholder — implement when API keys are available
+// PayFast: the real integration lives in ./payfast.ts (signed redirect form + validated ITN).
+// This class only exists so getPaymentProvider() keeps its shape; it never marks anything paid.
 export class PayFastProvider implements PaymentProvider {
   name = 'PAYFAST';
-  private merchantId: string;
-  private merchantKey: string;
-  private passphrase: string;
-  private sandbox: boolean;
 
-  constructor() {
-    this.merchantId = process.env.PAYFAST_MERCHANT_ID || '';
-    this.merchantKey = process.env.PAYFAST_MERCHANT_KEY || '';
-    this.passphrase = process.env.PAYFAST_PASSPHRASE || '';
-    this.sandbox = process.env.PAYFAST_SANDBOX === 'true';
-  }
-
-  private get baseUrl() {
-    return this.sandbox ? 'https://sandbox.payfast.co.za' : 'https://www.payfast.co.za';
-  }
-
-  async initiatePayment(request: PaymentRequest): Promise<PaymentResult> {
-    // TODO: Generate PayFast signature and redirect URL
-    // For now, return placeholder
-    const params = new URLSearchParams({
-      merchant_id: this.merchantId,
-      merchant_key: this.merchantKey,
-      amount: request.amount.toFixed(2),
-      item_name: request.description,
-      return_url: request.returnUrl,
-      cancel_url: request.cancelUrl,
-      notify_url: request.notifyUrl,
-      email_address: request.customerEmail,
-      m_payment_id: request.orderId,
-    });
-
-    return {
-      success: true,
-      redirectUrl: `${this.baseUrl}/eng/process?${params.toString()}`,
-      transactionId: `PF-${request.orderNumber}`,
-    };
+  async initiatePayment(_request: PaymentRequest): Promise<PaymentResult> {
+    return { success: false, error: 'Use buildPayFastCheckout() from payments/payfast.ts' };
   }
 
   async verifyPayment(_transactionId: string): Promise<PaymentResult> {
-    // TODO: Verify with PayFast API
-    return { success: true };
+    return { success: false, error: 'PayFast payments are confirmed via ITN only' };
   }
 
-  async handleWebhook(payload: any, _signature?: string): Promise<{ orderId: string; status: string }> {
-    // TODO: Validate PayFast ITN signature
-    return {
-      orderId: payload.m_payment_id,
-      status: payload.payment_status === 'COMPLETE' ? 'PAID' : 'PENDING',
-    };
+  async handleWebhook(_payload: any): Promise<{ orderId: string; status: string }> {
+    throw new Error('PayFast ITN is handled by POST /api/payments/payfast/notify');
   }
 }
 

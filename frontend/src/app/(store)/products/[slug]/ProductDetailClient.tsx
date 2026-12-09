@@ -14,7 +14,7 @@ import { categoryPath } from '@/lib/category-seo';
 import { getProductReviews, Review, ReviewStats } from '@/lib/reviews-api';
 import ProductGallery from '@/components/product-detail/ProductGallery';
 import ProductInfoCenter from '@/components/product-detail/ProductInfoCenter';
-import ProductPurchaseCard from '@/components/product-detail/ProductPurchaseCard';
+import ProductPurchaseCard, { productQuoteHref } from '@/components/product-detail/ProductPurchaseCard';
 import ProductTabs from '@/components/product-detail/ProductTabs';
 import RelatedProducts from '@/components/product-detail/RelatedProducts';
 import MobileAccordion from '@/components/product-detail/MobileAccordion';
@@ -393,6 +393,7 @@ export default function ProductDetailClient({ initialProduct }: { initialProduct
           addedToCart={addedToCart}
           isAdding={false}
           onAddToCart={handleAddToCart}
+          quoteHref={productQuoteHref(product, 'out-of-stock')}
         />
       </div>
 

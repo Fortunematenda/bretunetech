@@ -213,6 +213,8 @@ export class AuthService {
     const user = await prisma.user.findUnique({ where: { email: dto.email } });
     if (!user || user.isDeleted) throw new UnauthorizedError('Invalid credentials');
 
+    // Guest-checkout customers have no password until they register or reset it.
+    if (user.passwordHash.startsWith('GUEST:')) throw new UnauthorizedError('Invalid credentials');
     const valid = await bcrypt.compare(dto.password, user.passwordHash);
     if (!valid) throw new UnauthorizedError('Invalid credentials');
 

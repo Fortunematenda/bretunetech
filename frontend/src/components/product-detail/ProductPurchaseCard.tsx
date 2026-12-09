@@ -30,6 +30,18 @@ import { iconSize } from '@/lib/icons';
 
 const DEFAULT_DELIVER_TO = brand.location;
 
+/** Link to the quote form, prefilled with this product (and why they are asking). */
+export function productQuoteHref(
+  product: { slug: string; name: string; sku?: string | null },
+  reason: 'out-of-stock' | 'quote',
+  quantity?: number,
+) {
+  const params = new URLSearchParams({ product: product.slug, productName: product.name, reason });
+  if (product.sku) params.set('sku', product.sku);
+  if (quantity && quantity > 1) params.set('qty', String(quantity));
+  return `/quote?${params.toString()}`;
+}
+
 interface ProductPurchaseCardProps {
   product: {
     id: string;
@@ -216,7 +228,12 @@ export default function ProductPurchaseCard({
           </div>
         </div>
       ) : (
-        <p className="mt-4 text-sm font-semibold text-red-600">Currently out of stock</p>
+        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
+          <p className="text-sm font-semibold text-red-600">Currently out of stock</p>
+          <p className="mt-1 text-xs text-amber-900">
+            We can usually order this in for you. Send us a quick request and we&apos;ll confirm price and lead time.
+          </p>
+        </div>
       )}
 
       {/* 3. Processing message */}
@@ -335,7 +352,16 @@ export default function ProductPurchaseCard({
         </div>
       </div>
 
-      {/* 7. Primary action */}
+      {/* 7. Primary action (out of stock: capture the lead instead of a dead button) */}
+      {!inStock ? (
+        <Link
+          href={productQuoteHref(product, 'out-of-stock', quantity)}
+          className={`${storeButton.cart} mt-5`}
+        >
+          <FileText aria-hidden="true" className={iconSize.lg} />
+          Request this item
+        </Link>
+      ) : (
       <button
         type="button"
         onClick={handleAddToCart}
@@ -364,6 +390,7 @@ export default function ProductPurchaseCard({
           </>
         )}
       </button>
+      )}
 
       {/* 8. Secondary actions */}
       <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -435,17 +462,13 @@ export default function ProductPurchaseCard({
             <MessageCircle aria-hidden="true" className="h-4 w-4" />
             WhatsApp
           </TrackedWhatsAppLink>
-          <a
-            href={`mailto:${brand.emailSales}?subject=${encodeURIComponent(
-              `Quote request: ${product.name}`
-            )}&body=${encodeURIComponent(
-              `Hi BretuneTech,\n\nI'd like a quote for the following:\n\nProduct: ${product.name}${product.sku ? ` (SKU: ${product.sku})` : ''}\nLink: ${brand.website}/products/${product.slug}\n\nQuantity needed: \nDo you offer installation? \nDelivery location: \n\nThank you.`
-            )}`}
+          <Link
+            href={productQuoteHref(product, 'quote', quantity)}
             className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-[#003d7a] bg-white px-2 text-xs font-semibold text-[#003d7a] transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2"
           >
             <FileText aria-hidden="true" className="h-4 w-4" />
             Quote
-          </a>
+          </Link>
           <a
             href="/contact"
             className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2"

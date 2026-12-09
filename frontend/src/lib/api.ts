@@ -288,6 +288,19 @@ export const cartApi = {
 export const ordersApi = {
   create: (token: string, data: { addressId?: string; paymentMethod?: string; notes?: string }) =>
     fetchApi<any>('/orders', { method: 'POST', token, body: JSON.stringify(data) }),
+  /** Guest checkout — no account or token needed. */
+  createGuest: (data: {
+    email: string;
+    firstName: string;
+    lastName: string;
+    phone?: string;
+    items: { productId?: string; bundleId?: string; quantity: number; warehouseLocation?: 'CPT' | 'JHB' | 'DBN' }[];
+    address: Record<string, unknown>;
+    paymentMethod?: string;
+    notes?: string;
+    idempotencyKey?: string;
+    acceptedTerms: true;
+  }) => fetchApi<any>('/orders/guest', { method: 'POST', body: JSON.stringify(data) }),
   list: (token: string) => fetchApi<any[]>('/orders', { token }),
   getById: (token: string, id: string) => fetchApi<any>(`/orders/${id}`, { token }),
   getWhatsApp: (token: string, id: string) => fetchApi<any>(`/orders/${id}/whatsapp`, { token }),
@@ -695,4 +708,5 @@ export const googleIndexingApi = {
 export const publicApi = {
   getShippingSettings: () => fetchApi<{ standardFee: number; freeShippingThreshold: number; enableFreeShipping: boolean }>('/shipping-settings'),
   getAnnouncements: () => fetchApi<Array<{ icon: string; text: string }>>('/announcements'),
+  getPaymentMethods: () => fetchApi<{ eft: boolean; payfast: boolean; ozow: boolean }>('/payments/methods'),
 };

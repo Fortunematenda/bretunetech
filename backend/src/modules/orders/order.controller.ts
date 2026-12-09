@@ -4,7 +4,7 @@ import { validate } from '../../middleware/validate';
 import { asyncHandler } from '../../middleware/error-handler';
 import { strictLimiter } from '../../middleware/rate-limit';
 import { orderService } from './order.service';
-import { createOrderSchema, updateOrderStatusSchema, listOrdersQuerySchema } from './order.dto';
+import { createOrderSchema, guestOrderSchema, updateOrderStatusSchema, listOrdersQuerySchema } from './order.dto';
 import { generateInvoicePDF } from '../../lib/pdf-generator';
 import prisma from '../../lib/prisma';
 
@@ -18,6 +18,21 @@ router.post(
   validate(createOrderSchema),
   asyncHandler(async (req: Request, res: Response) => {
     const order = await orderService.createOrder(req.user!.userId, req.body);
+    const customer = await prisma.user.findUnique({
+      where: { id: req.user!.userId },
+      select: { firstName: true, lastName: true, email: true },
+    });
+    res.status(201).json(customer ? await orderService.withPaymentRedirect(order, customer) : order);
+  })
+);
+
+// POST /api/orders/guest - Guest checkout (no account required)
+router.post(
+  '/guest',
+  strictLimiter,
+  validate(guestOrderSchema),
+  asyncHandler(async (req: Request, res: Response) => {
+    const order = await orderService.createGuestOrder(req.body);
     res.status(201).json(order);
   })
 );
