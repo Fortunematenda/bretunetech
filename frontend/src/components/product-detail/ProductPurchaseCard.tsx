@@ -183,7 +183,7 @@ export default function ProductPurchaseCard({
   return (
     <aside
       aria-label="Purchase options"
-      className="w-full max-w-full rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-24"
+      className="w-full max-w-full rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] lg:sticky lg:top-24"
     >
       {/* 1. Price */}
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -262,7 +262,7 @@ export default function ProductPurchaseCard({
       ) : null}
 
       {/* 5. Divider */}
-      <Separator className="my-5" />
+      <Separator className="my-4" />
 
       {/* 6. Quantity */}
       <div className="flex items-center justify-between gap-4">
@@ -305,7 +305,7 @@ export default function ProductPurchaseCard({
       {!inStock ? (
         <Link
           href={productQuoteHref(product, 'out-of-stock', quantity)}
-          className={`${storeButton.cart} mt-5`}
+          className={`${storeButton.cart} mt-4`}
         >
           <FileText aria-hidden="true" className={iconSize.lg} />
           Request this item
@@ -316,7 +316,7 @@ export default function ProductPurchaseCard({
         onClick={handleAddToCart}
         disabled={busy || addedToCart}
         aria-busy={localAction === 'cart'}
-        className={`${storeButton.cart} mt-5`}
+        className={`${storeButton.cart} mt-4`}
       >
         {localAction === 'cart' ? (
           <>
@@ -377,60 +377,36 @@ export default function ProductPurchaseCard({
         </button>
       </div>
 
-      <Separator className="my-5" />
-
-      {/* 10. Help */}
-      <section aria-labelledby="purchase-help-heading">
-        <h3
-          id="purchase-help-heading"
-          className="text-xs font-bold uppercase tracking-wide text-slate-700"
-        >
-          Need help?
-        </h3>
-        <div className="mt-3 grid grid-cols-3 gap-2">
+      {/* 9. Help + payment: one compact block instead of buttons and a payment box */}
+      <div className="mt-4 border-t border-slate-100 pt-3 text-center">
+        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-slate-500">
+          <span>Questions?</span>
           <TrackedWhatsAppLink
             location="pdp_purchase_card"
             href={`https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(
               `Hi BretuneTech, I'm interested in *${product.name}* (${formatPrice(product.sellingPrice)}).\n${brand.website}/products/${product.slug}\n\nIs this in stock?`
             )}`}
-            className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-2 text-xs font-semibold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
           >
-            <MessageCircle aria-hidden="true" className="h-4 w-4" />
+            <MessageCircle aria-hidden="true" className="h-3.5 w-3.5" />
             WhatsApp
           </TrackedWhatsAppLink>
           <Link
             href={productQuoteHref(product, 'quote', quantity)}
-            className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-[#003d7a] bg-white px-2 text-xs font-semibold text-[#003d7a] transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1 font-semibold text-[#003d7a] hover:underline"
           >
-            <FileText aria-hidden="true" className="h-4 w-4" />
-            Quote
+            <FileText aria-hidden="true" className="h-3.5 w-3.5" />
+            Get a quote
           </Link>
-          <a
-            href="/contact"
-            className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2"
-          >
-            <Mail aria-hidden="true" className="h-4 w-4" />
+          <Link href="/contact" className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:underline">
+            <Mail aria-hidden="true" className="h-3.5 w-3.5" />
             Contact
-          </a>
-        </div>
-      </section>
-
-      {/* 11. Payment reassurance — only methods currently offered at checkout */}
-      <div className="mt-5 rounded-xl bg-slate-50 p-3.5">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-medium text-slate-500">Secure payments</p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-700">
-              <span>EFT / Bank Transfer</span>
-            </div>
-          </div>
-          <div className="flex max-w-[8.5rem] items-center gap-2 border-l border-slate-200 pl-3">
-            <ShieldCheck aria-hidden="true" className="h-5 w-5 shrink-0 text-emerald-600" />
-            <p className="text-[10px] leading-4 text-slate-500">
-              Your payment is safe and secure
-            </p>
-          </div>
-        </div>
+          </Link>
+        </p>
+        <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+          <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-emerald-600" />
+          Secure checkout · Pay by EFT / bank transfer
+        </p>
       </div>
     </aside>
   );
