@@ -107,6 +107,12 @@ const DailyDeals = () => {
     return null;
   }
 
+  // Fill the row when there are only a few deals, instead of leaving empty slots.
+  const count = products.length;
+  const desktopWidth =
+    count === 3 ? 'lg:w-[calc(33.333%-8px)]' : count <= 4 ? 'lg:w-[calc(25%-9px)]' : 'lg:w-[calc(20%-10px)]';
+  const arrowsDisplay = count > 5 ? 'flex' : count > 4 ? 'flex lg:hidden' : count > 3 ? 'flex md:hidden' : 'flex sm:hidden';
+
   return (
     <section className="py-5 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-gradient-to-br from-red-50 via-orange-50 to-red-100 border-b border-red-200">
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
@@ -153,7 +159,7 @@ const DailyDeals = () => {
             <button
               type="button"
               onClick={() => scroll('left')}
-              className="w-9 h-9 flex items-center justify-center bg-white/80 backdrop-blur border border-red-200 rounded-full text-red-600 hover:bg-red-500 hover:text-white hover:border-red-500 transition-all duration-200 shadow-sm hover:shadow-md"
+              className={`${arrowsDisplay} w-9 h-9 items-center justify-center bg-white/80 backdrop-blur border border-red-200 rounded-full text-red-600 hover:bg-red-500 hover:text-white hover:border-red-500 transition-all duration-200 shadow-sm hover:shadow-md`}
               aria-label="Scroll deals left"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -161,7 +167,7 @@ const DailyDeals = () => {
             <button
               type="button"
               onClick={() => scroll('right')}
-              className="w-9 h-9 flex items-center justify-center bg-white/80 backdrop-blur border border-red-200 rounded-full text-red-600 hover:bg-red-500 hover:text-white hover:border-red-500 transition-all duration-200 shadow-sm hover:shadow-md"
+              className={`${arrowsDisplay} w-9 h-9 items-center justify-center bg-white/80 backdrop-blur border border-red-200 rounded-full text-red-600 hover:bg-red-500 hover:text-white hover:border-red-500 transition-all duration-200 shadow-sm hover:shadow-md`}
               aria-label="Scroll deals right"
             >
               <ChevronRight className="w-4 h-4" />
@@ -178,7 +184,7 @@ const DailyDeals = () => {
             <Link
               key={product.id}
               href={`/products/${product.slug}`}
-              className="shrink-0 w-[calc(50%-6px)] sm:w-[calc(33.333%-8px)] md:w-[calc(25%-9px)] lg:w-[calc(20%-10px)] group"
+              className={`shrink-0 w-[calc(50%-6px)] sm:w-[calc(33.333%-8px)] md:w-[calc(25%-9px)] ${desktopWidth} group`}
               style={{ scrollSnapAlign: 'start' }}
             >
               <div className="h-full bg-white rounded-xl p-2.5 border border-red-100 hover:shadow-lg hover:border-red-300 hover:-translate-y-0.5 transition-all duration-200 relative overflow-hidden">
