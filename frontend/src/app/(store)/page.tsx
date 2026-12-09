@@ -42,7 +42,7 @@ async function fetchBrands() {
 
 async function fetchFeaturedProducts() {
   try {
-    const data = await fetchJson('/products?featured=true&limit=16', 60);
+    const data = await fetchJson('/products?featured=true&limit=20', 60);
     const mapped = (data.products || []).map((p: any) => ({
       id: p.id,
       slug: p.slug,
@@ -60,7 +60,7 @@ async function fetchFeaturedProducts() {
     const inStock = mapped.filter((p: any) => p.stock === 'in');
     const lowStock = mapped.filter((p: any) => p.stock === 'low');
     const outStock = mapped.filter((p: any) => p.stock === 'out');
-    return [...inStock, ...lowStock, ...outStock].slice(0, 8);
+    return [...inStock, ...lowStock, ...outStock].slice(0, 10);
   } catch {
     return [];
   }

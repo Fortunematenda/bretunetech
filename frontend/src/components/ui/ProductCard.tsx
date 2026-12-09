@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Heart, Check, Loader2, Truck, ShoppingCart, Eye, Star } from 'lucide-react';
+import { Heart, Check, Loader2, Truck, ShoppingCart, Star } from 'lucide-react';
 import { useCartStore } from '@/store/cart-store';
 import { formatPrice, cn } from '@/lib/utils';
 import { appToast } from '@/lib/toast';
@@ -213,8 +213,8 @@ export default function ProductCard({ product, returnUrl }: ProductCardProps) {
             src={imageSrc}
             alt={product.images?.[0]?.altText || product.name}
             fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-contain object-center p-2.5 md:p-5"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1536px) 25vw, 20vw"
+            className="object-contain object-center p-2.5 md:p-3 transition-transform duration-300 md:group-hover:scale-105"
             loading="lazy"
             unoptimized={imageSrc.endsWith('.svg')}
             onError={() => setImageSrc('/assets/placeholder.svg')}
@@ -222,14 +222,14 @@ export default function ProductCard({ product, returnUrl }: ProductCardProps) {
         </Link>
       </div>
 
-      <div className="flex flex-1 flex-col px-2 pb-2.5 pt-1.5 md:px-4 md:pb-4 md:pt-3">
+      <div className="flex flex-1 flex-col px-2 pb-2.5 pt-1.5 md:px-3 md:pb-3 md:pt-2">
         {product.category?.name ? (
           <p className="mb-1 hidden text-[10px] font-semibold uppercase tracking-wider text-gray-400 md:block">
             {product.category.name}
           </p>
         ) : null}
 
-        <Link href={productHref} className="mb-1 md:mb-2">
+        <Link href={productHref} className="mb-1 md:mb-1.5">
           <h3 className="line-clamp-2 text-[13px] font-normal leading-[1.3] text-[#0f172a] transition-colors group-hover:text-[#003d7a] md:text-sm md:font-semibold md:leading-snug">
             {product.name}
           </h3>
@@ -261,7 +261,7 @@ export default function ProductCard({ product, returnUrl }: ProductCardProps) {
           ) : null}
         </div>
 
-        <div className="mb-1 md:mb-2">
+        <div className="mb-1 md:mb-1.5">
           <p className="text-[15px] font-bold leading-tight text-[#0f172a] md:text-base md:text-[#003d7a]">
             {formatPrice(product.sellingPrice)}
           </p>
@@ -274,7 +274,7 @@ export default function ProductCard({ product, returnUrl }: ProductCardProps) {
 
         <p
           className={cn(
-            'line-clamp-1 text-[11px] md:mb-3 md:flex md:items-center md:gap-1.5 md:text-xs md:text-gray-500',
+            'line-clamp-1 text-[11px] md:mb-2.5 md:flex md:items-center md:gap-1.5 md:text-xs md:text-gray-500',
             inStock ? 'text-emerald-700 md:text-gray-500' : 'text-red-600 md:text-gray-500'
           )}
         >
@@ -288,13 +288,12 @@ export default function ProductCard({ product, returnUrl }: ProductCardProps) {
         <div className="mt-auto hidden items-center gap-2 md:flex">
           <Button
             type="button"
-            variant="outline"
             onClick={handleAddToCart}
             disabled={!inStock}
             aria-label="Add to cart"
             className={cn(
-              'h-10 flex-1 gap-2 rounded-lg border-gray-200 text-sm font-semibold text-[#003d7a] hover:bg-[#003d7a]/5 hover:text-[#003d7a]',
-              cartAdded && 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-700'
+              'h-9 flex-1 gap-2 rounded-lg bg-[#003d7a] text-sm font-semibold text-white hover:bg-[#002a55] disabled:bg-gray-200 disabled:text-gray-500',
+              cartAdded && 'bg-emerald-600 hover:bg-emerald-600'
             )}
           >
             {cartAdded ? (
@@ -302,23 +301,14 @@ export default function ProductCard({ product, returnUrl }: ProductCardProps) {
                 <Check className={iconSize.sm} aria-hidden="true" />
                 Added
               </>
+            ) : !inStock ? (
+              'Out of stock'
             ) : (
               <>
                 <ShoppingCart className={iconSize.sm} aria-hidden="true" />
                 Add to Cart
               </>
             )}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            asChild
-            className="size-10 shrink-0 rounded-lg border-gray-200 text-gray-500 hover:text-[#003d7a]"
-          >
-            <Link href={productHref} aria-label={`View ${product.name}`}>
-              <Eye className={iconSize.sm} aria-hidden="true" />
-            </Link>
           </Button>
         </div>
       </div>

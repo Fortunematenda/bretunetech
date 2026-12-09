@@ -128,7 +128,7 @@ function ProductsSkeleton() {
         <div className="hidden h-10 w-full max-w-xl rounded-lg bg-gray-200 lg:block" />
       </div>
       <div className="mb-6 h-11 w-full rounded-xl bg-gray-200" />
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
         {Array.from({ length: 12 }).map((_, i) => (
           <div key={i} className="overflow-hidden rounded-md border border-gray-200 bg-white md:rounded-xl">
             <div className="aspect-square bg-gray-100 md:aspect-[4/3]" />

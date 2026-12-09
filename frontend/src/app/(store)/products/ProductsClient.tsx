@@ -612,7 +612,7 @@ export default function ProductsClient({
 
       {/* Product grid */}
       {loading ? (
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
           {Array.from({ length: Math.min(pageSize, 12) }).map((_, i) => (
             <div key={i} className="overflow-hidden rounded-md border border-gray-200 bg-white md:rounded-xl">
               <Skeleton className="aspect-square rounded-none bg-gray-100 md:aspect-[4/3]" />
@@ -701,7 +701,7 @@ export default function ProductsClient({
               })}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
               {paginatedProducts.map((product) => (
                 <ProductCard
                   key={product.id}
