@@ -325,7 +325,7 @@ export default function ProductDetailClient({ initialProduct }: { initialProduct
       type: 'product',
       image: product.images?.[0]?.url,
       warehouseLocation,
-    });
+    }, { silent: true });
     if (token) {
       import('@/lib/api').then(({ cartApi }) => {
         cartApi.addItem(token, { productId: product.id, quantity, warehouseLocation }).catch(() => {});

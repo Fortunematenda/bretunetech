@@ -15,7 +15,12 @@ export interface CartItem {
 
 interface CartState {
   items: CartItem[];
-  addItem: (item: Omit<CartItem, 'id'>) => void;
+  /** Item just added — drives the mini cart panel (not persisted). */
+  lastAdded: (Omit<CartItem, 'id'> & { at: number }) | null;
+  miniCartOpen: boolean;
+  closeMiniCart: () => void;
+  /** Pass { silent: true } when going straight to cart/checkout (e.g. Buy Now). */
+  addItem: (item: Omit<CartItem, 'id'>, opts?: { silent?: boolean }) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
@@ -27,8 +32,14 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      lastAdded: null,
+      miniCartOpen: false,
+      closeMiniCart: () => set({ miniCartOpen: false }),
 
-      addItem: (item) => {
+      addItem: (item, opts) => {
+        if (!opts?.silent) {
+          set({ lastAdded: { ...item, at: Date.now() }, miniCartOpen: true });
+        }
         const items = get().items;
         const existingIndex = items.findIndex(
           (i) => (item.productId && i.productId === item.productId) || (item.bundleId && i.bundleId === item.bundleId)
@@ -36,7 +47,10 @@ export const useCartStore = create<CartState>()(
 
         if (existingIndex >= 0) {
           const updated = [...items];
-          updated[existingIndex].quantity += item.quantity;
+          updated[existingIndex] = {
+            ...updated[existingIndex],
+            quantity: updated[existingIndex].quantity + item.quantity,
+          };
           set({ items: updated });
         } else {
           const id = crypto.randomUUID();
@@ -70,6 +84,6 @@ export const useCartStore = create<CartState>()(
 
       itemCount: () => get().items.reduce((sum, item) => sum + item.quantity, 0),
     }),
-    { name: 'bretunetech-cart' }
+    { name: 'bretunetech-cart', partialize: (state) => ({ items: state.items }) }
   )
 );

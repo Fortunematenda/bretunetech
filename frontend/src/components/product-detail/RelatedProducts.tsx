@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { FileText, Eye } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
+import SwipeRow from '@/components/ui/SwipeRow';
 
 interface RelatedProduct {
   id: string;
@@ -42,7 +43,7 @@ export default function RelatedProducts({ products, isLoading }: RelatedProducts
   return (
     <div className="mt-12 sm:mt-16 pt-10 sm:pt-12 border-t border-slate-100">
       <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-6">You Might Also Like</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <SwipeRow label="Related products">
         {products.map((related) => {
           const inStock = (related.stockQuantity ?? 0) > 0 || (related.stockCpt ?? 0) > 0 || (related.stockJhb ?? 0) > 0 || (related.stockDbn ?? 0) > 0;
           const discountPct = related.originalPrice && related.originalPrice > related.sellingPrice
@@ -53,7 +54,7 @@ export default function RelatedProducts({ products, isLoading }: RelatedProducts
             <Link
               key={related.id}
               href={`/products/${related.slug}`}
-              className="group bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
+              className="group snap-start shrink-0 w-[72%] sm:w-[45%] lg:w-[calc(25%-18px)] bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-200 flex flex-col"
             >
               <div className="relative h-[160px] sm:h-[180px] bg-white flex items-center justify-center p-3 overflow-hidden border-b border-slate-100">
                 {related.images?.[0]?.url ? (
@@ -103,7 +104,7 @@ export default function RelatedProducts({ products, isLoading }: RelatedProducts
             </Link>
           );
         })}
-      </div>
+      </SwipeRow>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import WhatsAppChat from '@/components/ui/WhatsAppChat';
 import { PageTracker } from '@/components/analytics/PageTracker';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import NewsletterSubscribePopup from '@/components/newsletter/NewsletterSubscribePopup';
+import MiniCart from '@/components/cart/MiniCart';
 
 export default function StoreLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -28,6 +29,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
       </div>
       <MobileBottomNav />
       <NewsletterSubscribePopup />
+      <MiniCart />
       <WhatsAppChat />
       <PageTracker />
     </div>

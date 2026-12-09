@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import { Home, LayoutGrid, ShoppingCart, Heart, User } from 'lucide-react';
 import { useCartStore } from '@/store/cart-store';
@@ -56,9 +57,9 @@ export default function MobileBottomNav() {
                 <div className={`relative flex items-center justify-center rounded-full transition-all duration-200 ${active ? 'bg-blue-50 w-10 h-6' : 'w-8 h-6'}`}>
                   <Icon className={`w-[18px] h-[18px] transition-colors ${active ? 'text-[#003d7a]' : 'text-gray-400'}`} strokeWidth={active ? 2.5 : 1.75} />
                   {badge > 0 && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-3.5 bg-red-500 text-white text-[8px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
+                    <motion.span key={badge} initial={{ scale: 0.4 }} animate={{ scale: [1.5, 1] }} transition={{ type: 'spring', stiffness: 500, damping: 12 }} className="absolute -top-1.5 -right-2 min-w-[15px] h-3.5 bg-red-500 text-white text-[8px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
                       {badge > 9 ? '9+' : badge}
-                    </span>
+                    </motion.span>
                   )}
                 </div>
               </div>

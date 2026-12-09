@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { Tag, ArrowLeft, Share2, Heart, Expand, X, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -32,6 +33,8 @@ export default function ProductGallery({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
+  const [zoomed, setZoomed] = useState(false);
+  const [slideDir, setSlideDir] = useState(0);
 
   const images = product.images || [];
   const hasImages = images.length > 0 && images[0]?.url;
@@ -51,10 +54,37 @@ export default function ProductGallery({
     : null;
   const badge = product.tags?.[0]?.tag || (product.condition === 'REFURBISHED' ? 'Refurbished' : null);
 
+  const lightboxGo = (dir: 1 | -1) => {
+    if (images.length < 2) return;
+    setZoomed(false);
+    setSlideDir(dir);
+    setLightboxIndex((i) => (i + dir + images.length) % images.length);
+  };
+
+  // Keyboard controls + lock page scroll while the lightbox is open.
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxOpen(false);
+      if (e.key === 'ArrowLeft') lightboxGo(-1);
+      if (e.key === 'ArrowRight') lightboxGo(1);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- lightboxGo only uses setters + images.length
+  }, [lightboxOpen, images.length]);
+
   const openLightbox = (index: number, e?: React.MouseEvent) => {
     e?.stopPropagation();
     if (!hasImages) return;
     setLightboxIndex(index);
+    setZoomed(false);
+    setSlideDir(0);
     setLightboxOpen(true);
   };
 
@@ -230,25 +260,60 @@ export default function ProductGallery({
           {images.length > 1 && (
             <button
               className="absolute left-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-full p-3 transition-colors"
-              onClick={(e) => { e.stopPropagation(); setLightboxIndex((lightboxIndex - 1 + images.length) % images.length); }}
+              aria-label="Previous image"
+              onClick={(e) => { e.stopPropagation(); lightboxGo(-1); }}
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
           )}
 
-          <Image
-            src={images[lightboxIndex]?.url}
-            alt={images[lightboxIndex]?.altText || product.name}
-            width={1200}
-            height={1200}
-            className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg"
-            onClick={(e) => e.stopPropagation()}
-          />
+          {/* Tap/click to zoom, drag to look around; swipe to change photo when not zoomed */}
+          <div className="relative flex max-h-[90vh] max-w-[90vw] items-center justify-center overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <AnimatePresence initial={false} custom={slideDir} mode="popLayout">
+              <motion.div
+                key={lightboxIndex}
+                custom={slideDir}
+                initial={{ opacity: 0, x: slideDir * 80 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: slideDir * -80 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+              >
+                <motion.div
+                  animate={{ scale: zoomed ? 2.5 : 1 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+                  drag={zoomed ? true : images.length > 1 ? 'x' : false}
+                  dragConstraints={zoomed ? { left: -400, right: 400, top: -400, bottom: 400 } : { left: 0, right: 0 }}
+                  dragElastic={zoomed ? 0.1 : 0.5}
+                  dragSnapToOrigin={!zoomed}
+                  onDragEnd={(_, info) => {
+                    if (zoomed) return;
+                    if (info.offset.x < -80) lightboxGo(1);
+                    else if (info.offset.x > 80) lightboxGo(-1);
+                  }}
+                  onTap={() => setZoomed((z) => !z)}
+                  className={zoomed ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'}
+                >
+                  <Image
+                    src={images[lightboxIndex]?.url}
+                    alt={images[lightboxIndex]?.altText || product.name}
+                    width={1200}
+                    height={1200}
+                    draggable={false}
+                    className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg select-none"
+                  />
+                </motion.div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          <p className="pointer-events-none absolute top-5 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-3 py-1 text-xs text-white/80">
+            {zoomed ? 'Drag to look around · tap to zoom out' : 'Tap to zoom'}
+          </p>
 
           {images.length > 1 && (
             <button
               className="absolute right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-full p-3 transition-colors"
-              onClick={(e) => { e.stopPropagation(); setLightboxIndex((lightboxIndex + 1) % images.length); }}
+              aria-label="Next image"
+              onClick={(e) => { e.stopPropagation(); lightboxGo(1); }}
             >
               <ChevronRight className="w-6 h-6" />
             </button>
@@ -259,7 +324,8 @@ export default function ProductGallery({
               {images.map((_, i) => (
                 <button
                   key={i}
-                  onClick={(e) => { e.stopPropagation(); setLightboxIndex(i); }}
+                  aria-label={`Image ${i + 1}`}
+                  onClick={(e) => { e.stopPropagation(); setZoomed(false); setSlideDir(i > lightboxIndex ? 1 : -1); setLightboxIndex(i); }}
                   className={`w-2 h-2 rounded-full transition-colors ${i === lightboxIndex ? 'bg-white' : 'bg-white/40 hover:bg-white/70'}`}
                 />
               ))}

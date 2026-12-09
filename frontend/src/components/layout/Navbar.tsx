@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
@@ -558,9 +559,9 @@ export default function Navbar() {
             <Link href="/cart" className="relative text-gray-700 hover:text-[#003d7a]">
               <ShoppingCart className="w-5 h-5" />
               {mounted && itemCount > 0 && (
-                <span className="absolute -top-2 -right-2 w-4 h-4 bg-orange-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                <motion.span key={itemCount} initial={{ scale: 0.4 }} animate={{ scale: [1.5, 1] }} transition={{ type: 'spring', stiffness: 500, damping: 12 }} className="absolute -top-2 -right-2 w-4 h-4 bg-orange-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                   {itemCount}
-                </span>
+                </motion.span>
               )}
             </Link>
           </div>
@@ -715,9 +716,9 @@ export default function Navbar() {
             <Link href="/cart" className="relative text-gray-700">
               <ShoppingCart className="w-5 h-5" />
               {mounted && itemCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[14px] h-3.5 bg-orange-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
+                <motion.span key={itemCount} initial={{ scale: 0.4 }} animate={{ scale: [1.5, 1] }} transition={{ type: 'spring', stiffness: 500, damping: 12 }} className="absolute -top-1.5 -right-1.5 min-w-[14px] h-3.5 bg-orange-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
                   {itemCount}
-                </span>
+                </motion.span>
               )}
             </Link>
           </div>
