@@ -14,7 +14,6 @@ import {
   MessageCircle,
   FileText,
   Mail,
-  Clock3,
   Rocket,
   ShieldCheck,
 } from 'lucide-react';
@@ -103,7 +102,6 @@ export default function ProductPurchaseCard({
   inStock,
 }: ProductPurchaseCardProps) {
   const { token } = useAuthStore();
-  const [showWarehousePicker, setShowWarehousePicker] = useState(false);
   const [localAction, setLocalAction] = useState<'cart' | 'buy' | null>(null);
   const [deliverTo, setDeliverTo] = useState(DEFAULT_DELIVER_TO);
 
@@ -124,18 +122,9 @@ export default function ProductPurchaseCard({
   const canIncrease = quantity < maxQty;
   const busy = localAction !== null || !canPurchase;
   const deliveryEstimate = formatDeliveryEstimate(product.shippingDays, requiresWarehouse);
-  const selectedWarehouse = WAREHOUSES.find((w) => w.code === warehouseLocation);
-  const deliverLabel = selectedWarehouse
-    ? `Dispatch from: ${selectedWarehouse.name}`
-    : requiresWarehouse
-      ? 'Select dispatch warehouse'
-      : `Deliver to: ${deliverTo}`;
 
   useEffect(() => {
-    if (!token) {
-      setDeliverTo(DEFAULT_DELIVER_TO);
-      return;
-    }
+    if (!token) return; // signed-out shoppers see DEFAULT_DELIVER_TO
     let cancelled = false;
     addressesApi
       .list(token)
@@ -236,48 +225,11 @@ export default function ProductPurchaseCard({
         </div>
       )}
 
-      {/* 3. Processing message */}
-      {inStock && (
-        <div className="mt-4 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
-          <Clock3 aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-          <div>
-            <p className="text-sm font-semibold text-emerald-900">Order now to start processing</p>
-            <p className="mt-0.5 text-xs text-emerald-800">as soon as payment clears.</p>
-          </div>
-        </div>
-      )}
-
-      {/* 4. Delivery location */}
-      <div className="mt-3">
-        {requiresWarehouse ? (
-          <button
-            type="button"
-            onClick={() => setShowWarehousePicker((v) => !v)}
-            className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-slate-200 px-3.5 text-left transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2"
-          >
-            <MapPin aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-400" />
-            <span className={`min-w-0 flex-1 truncate text-sm font-semibold ${!warehouseLocation ? 'text-orange-700' : 'text-slate-900'}`}>
-              {deliverLabel}
-            </span>
-            <span className="text-sm font-semibold text-[#003d7a]">Change</span>
-          </button>
-        ) : (
-          <div className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-slate-200 px-3.5">
-            <MapPin aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-400" />
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">
-              Deliver to: {deliverTo}
-            </span>
-            <Link
-              href={token ? '/account/addresses' : '/delivery'}
-              className="text-sm font-semibold text-[#003d7a] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2 rounded"
-            >
-              {token ? 'Change' : 'Info'}
-            </Link>
-          </div>
-        )}
-
-        {requiresWarehouse && (showWarehousePicker || !warehouseLocation) && (
-          <div className="mt-2 space-y-2" role="listbox" aria-label="Dispatch warehouse">
+      {/* 3. Dispatch warehouse: one compact row of chips (pre-selected) */}
+      {requiresWarehouse ? (
+        <div className="mt-4">
+          <p id="dispatch-label" className="mb-1.5 text-xs font-semibold text-slate-600">Ships from</p>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="dispatch-label">
             {WAREHOUSES.map((wh) => {
               const count = stockCounts[wh.code];
               if (count <= 0) return null;
@@ -286,31 +238,28 @@ export default function ProductPurchaseCard({
                 <button
                   key={wh.code}
                   type="button"
-                  role="option"
-                  aria-selected={selected}
-                  onClick={() => {
-                    setWarehouseLocation(wh.code);
-                    setShowWarehousePicker(false);
-                  }}
-                  className={`flex min-h-11 w-full items-center justify-between rounded-xl border px-3.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2 ${
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setWarehouseLocation(wh.code)}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#003d7a] focus-visible:ring-offset-2 ${
                     selected
                       ? 'border-[#003d7a] bg-[#003d7a] text-white'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <MapPin aria-hidden="true" className="h-4 w-4" />
-                    {wh.name}
-                  </span>
-                  <span className={`text-xs font-normal ${selected ? 'text-white/80' : 'text-slate-500'}`}>
-                    {count} in stock
-                  </span>
+                  {wh.name}
+                  <span className={`ml-1 font-normal ${selected ? 'text-white/75' : 'text-slate-400'}`}>({count})</span>
                 </button>
               );
             })}
           </div>
-        )}
-      </div>
+        </div>
+      ) : inStock ? (
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+          <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
+          Deliver to: <span className="font-semibold text-slate-700">{token ? deliverTo : DEFAULT_DELIVER_TO}</span>
+        </p>
+      ) : null}
 
       {/* 5. Divider */}
       <Separator className="my-5" />
@@ -426,19 +375,6 @@ export default function ProductPurchaseCard({
           )}
           {isInWishlist ? 'Saved' : 'Add to List'}
         </button>
-      </div>
-
-      {/* 9. Trust indicators */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-slate-500">
-        <span className="inline-flex items-center gap-1.5">
-          <Rocket aria-hidden="true" className="h-3.5 w-3.5" />
-          Fast dispatch
-        </span>
-        <span aria-hidden="true" className="text-slate-300">•</span>
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />
-          Secure checkout
-        </span>
       </div>
 
       <Separator className="my-5" />
