@@ -22,9 +22,74 @@ const PINNED_HOME_RAILS = [
   { slug: 'wireless-solutions', name: 'Wireless Solutions' },
 ] as const;
 const NETWORKING_RAIL_LIMIT = 18;
+const NETWORKING_POOL = 60;
+/** Cheap connector SKUs that dominated the networking rail after the category move. */
+const NETWORKING_ACCESSORY_RE =
+  /\b(rj45|modular\s*plug|boots?(?:\s+for|\s+rj45)?|cable\s*boot|midcoupler|keystone|faceplate|blanking\s*plate)\b/i;
 
 function rvKey(userId?: string) {
   return `recentlyViewed_${userId ?? 'guest'}`;
+}
+
+function shuffleInPlace<T>(items: T[]): T[] {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+/** Mix brands and de-prioritise RJ45 plugs/boots so the rail looks like a real catalogue. */
+function diversifyNetworkingRail(products: ProductCardProduct[], limit: number): ProductCardProduct[] {
+  if (products.length <= limit) return shuffleInPlace([...products]);
+
+  const heroes: ProductCardProduct[] = [];
+  const accessories: ProductCardProduct[] = [];
+  for (const p of products) {
+    if (NETWORKING_ACCESSORY_RE.test(p.name || '') || Number(p.sellingPrice || 0) < 50) {
+      accessories.push(p);
+    } else {
+      heroes.push(p);
+    }
+  }
+
+  const byBrand = new Map<string, ProductCardProduct[]>();
+  for (const p of shuffleInPlace(heroes.length >= Math.min(limit, 8) ? heroes : [...heroes, ...accessories])) {
+    const brand = (p as ProductCardProduct & { brand?: { slug?: string; name?: string } }).brand;
+    const key = String(brand?.slug || brand?.name || 'other').toLowerCase();
+    const bucket = byBrand.get(key) || [];
+    bucket.push(p);
+    byBrand.set(key, bucket);
+  }
+
+  const queues = shuffleInPlace([...byBrand.values()].map((bucket) => shuffleInPlace(bucket)));
+  const picked: ProductCardProduct[] = [];
+  const seen = new Set<string>();
+  let added = true;
+  while (picked.length < limit && added) {
+    added = false;
+    for (const queue of queues) {
+      while (queue.length > 0) {
+        const next = queue.shift()!;
+        if (seen.has(next.id)) continue;
+        seen.add(next.id);
+        picked.push(next);
+        added = true;
+        break;
+      }
+      if (picked.length >= limit) break;
+    }
+  }
+
+  // At most a couple of accessories if we still have slots.
+  for (const p of shuffleInPlace(accessories)) {
+    if (picked.length >= limit) break;
+    if (seen.has(p.id)) continue;
+    seen.add(p.id);
+    picked.push(p);
+  }
+
+  return shuffleInPlace(picked).slice(0, limit);
 }
 
 function readViewed(userId?: string): any[] {
@@ -51,10 +116,21 @@ function fromStored(p: any): ProductCardProduct {
   };
 }
 
-async function listCategory(slug: string, limit = 12): Promise<ProductCardProduct[]> {
+async function listCategory(
+  slug: string,
+  limit = 12,
+  opts?: { diversify?: boolean },
+): Promise<ProductCardProduct[]> {
   try {
-    const data = await productsApi.list({ category: slug, limit: String(limit) });
-    return (data.products || []) as ProductCardProduct[];
+    const fetchLimit = opts?.diversify ? Math.max(limit, NETWORKING_POOL) : limit;
+    const data = await productsApi.list({
+      category: slug,
+      limit: String(fetchLimit),
+      // Prefer higher-value gear in the pool before we randomise/mix brands.
+      ...(opts?.diversify ? { sort: 'price_desc' } : {}),
+    });
+    const products = (data.products || []) as ProductCardProduct[];
+    return opts?.diversify ? diversifyNetworkingRail(products, limit) : products;
   } catch {
     return [];
   }
@@ -170,7 +246,9 @@ export default function HomeRails({ categories, featured, middle, after }: Props
           key: c.slug,
           title: `Popular in ${c.name}`,
           href: `/products/category/${c.slug}`,
-          products: await listCategory(c.slug, isNetworking ? NETWORKING_RAIL_LIMIT : 12),
+          products: await listCategory(c.slug, isNetworking ? NETWORKING_RAIL_LIMIT : 12, {
+            diversify: isNetworking,
+          }),
         };
       }),
     ).then((rails) => {
