@@ -44,6 +44,7 @@ interface Product {
   additionalInfo?: string;
   documents?: { id: string; url: string; name: string; type: string }[];
   shippingDays?: number;
+  supplierAvailability?: string | null;
   supplierName?: string;
   brand?: { id: string; name: string; slug: string };
 }

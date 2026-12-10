@@ -12,6 +12,7 @@ import { useAuthStore } from '@/store/auth-store';
 import { useWishlistStore } from '@/store/wishlist-store';
 import { addToWishlist, removeFromWishlist } from '@/lib/wishlist-api';
 import { Button } from '@/components/ui/button';
+import { supplierAvailabilityOf } from '@/lib/supplier-availability';
 
 export interface ProductCardProduct {
   id: string;
@@ -32,6 +33,7 @@ export interface ProductCardProduct {
   averageRating?: number;
   reviewCount?: number;
   shippingDays?: number;
+  supplierAvailability?: string | null;
 }
 
 interface ProductCardProps {
@@ -137,7 +139,10 @@ export default function ProductCard({ product, returnUrl }: ProductCardProps) {
     product.stockQuantity ?? 0,
     (product.stockCpt ?? 0) + (product.stockJhb ?? 0) + (product.stockDbn ?? 0)
   );
-  const fewLeft = unitsLeft > 0 && unitsLeft <= 3;
+  // Supplier-held items show their availability label; their quantity is only a placeholder.
+  const supplier = supplierAvailabilityOf(product);
+  const fewLeft = !supplier && unitsLeft > 0 && unitsLeft <= 3;
+  const onRequest = !!supplier && !inStock;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -284,17 +289,29 @@ export default function ProductCard({ product, returnUrl }: ProductCardProps) {
         <p
           className={cn(
             'line-clamp-1 text-[11px] md:mb-2.5 md:flex md:items-center md:gap-1.5 md:text-xs md:text-gray-500',
-            inStock ? 'text-emerald-700 md:text-gray-500' : 'text-red-600 md:text-gray-500'
+            supplier
+              ? `${supplier.tone} md:text-gray-500`
+              : inStock ? 'text-emerald-700 md:text-gray-500' : 'text-red-600 md:text-gray-500'
           )}
         >
           <Truck className="hidden size-3.5 shrink-0 text-gray-400 md:block" aria-hidden="true" />
-          <span className="line-clamp-1 md:hidden">{inStock ? 'In stock' : 'Out of stock'}</span>
+          <span className="line-clamp-1 md:hidden">{supplier ? supplier.label : inStock ? 'In stock' : 'Out of stock'}</span>
           <span className="hidden line-clamp-1 md:inline">
-            {inStock ? getShippingText() : 'Out of stock'}
+            {supplier ? (
+              <span className={supplier.tone}>{supplier.label}</span>
+            ) : inStock ? getShippingText() : 'Out of stock'}
           </span>
         </p>
 
         <div className="mt-auto hidden items-center gap-2 md:flex">
+          {onRequest ? (
+            <Link
+              href={`/quote?${new URLSearchParams({ product: product.slug, productName: product.name, reason: 'out-of-stock' })}`}
+              className="relative z-10 inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-[#003d7a] text-sm font-semibold text-[#003d7a] hover:bg-sky-50"
+            >
+              Request this item
+            </Link>
+          ) : (
           <Button
             type="button"
             onClick={handleAddToCart}
@@ -319,6 +336,7 @@ export default function ProductCard({ product, returnUrl }: ProductCardProps) {
               </>
             )}
           </Button>
+          )}
         </div>
       </div>
     </article>

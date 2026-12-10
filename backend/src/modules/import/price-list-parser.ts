@@ -87,13 +87,36 @@ export function parseRand(v: unknown): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-/** Stock codes on Sensor-style lists → a stock quantity the store understands. */
+export type SupplierAvailability = 'A' | 'B' | 'C' | 'D';
+
+/** Sensor-style stock code: A stock item, B limited, C low (confirm), D order on request. */
+export function availabilityCode(status: string): SupplierAvailability | null {
+  const s = status.toLowerCase().trim();
+  if (!s) return null;
+  if (/availability\s*a\b|^a\b|stock item/.test(s)) return 'A';
+  if (/availability\s*b\b|^b\b|limited/.test(s)) return 'B';
+  if (/availability\s*c\b|^c\b|low stock|account manager/.test(s)) return 'C';
+  if (/availability\s*d\b|^d\b|on request|call for/.test(s)) return 'D';
+  return null;
+}
+
+/** Reads the "Supplier stock: …" line the price-list import writes into Additional Info. */
+export function supplierAvailabilityFromInfo(info: string | null | undefined): SupplierAvailability | null {
+  const m = /^\s*supplier stock:\s*(.+)$/im.exec(info || '');
+  return m ? availabilityCode(m[1]) : null;
+}
+
+/**
+ * Stock codes → a sellable quantity. The number only lets the item be added to cart; the store shows
+ * the availability label instead of a count for supplier items.
+ */
 export function stockFromStatus(status: string): number {
-  const s = status.toLowerCase();
-  if (/availability\s*a\b|^a\b|stock item/.test(s)) return 20;
-  if (/availability\s*b\b|^b\b|limited/.test(s)) return 10;
-  // C (low stock at supplier), D / call for availability / order on request: sell as "on request".
-  return 0;
+  switch (availabilityCode(status)) {
+    case 'A': return 20;
+    case 'B': return 10;
+    case 'C': return 2;
+    default: return 0; // D / call for availability: order on request
+  }
 }
 
 function detectBrand(...texts: string[]): string {

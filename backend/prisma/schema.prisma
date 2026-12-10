@@ -181,6 +181,8 @@ model Product {
   supplierDescription String?               @db.Text
   supplierSpecifications String?            @db.Text
   supplierSku         String?
+  // Supplier availability code from price lists (A stock item, B limited, C low, D order on request).
+  supplierAvailability String?
 
   discontinued          Boolean  @default(false)
   replacementProductId  String?

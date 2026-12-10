@@ -84,6 +84,7 @@ export const updateProductSchema = z.object({
   seoLocked: z.boolean().optional(),
   noIndex: z.boolean().optional(),
   discontinued: z.boolean().optional(),
+  supplierAvailability: z.enum(['A', 'B', 'C', 'D']).nullable().optional(),
   replacementProductId: z.string().uuid().nullable().optional(),
   categoryId: z.string().min(1).optional(),
   condition: z.enum(['NEW', 'REFURBISHED']).optional(),

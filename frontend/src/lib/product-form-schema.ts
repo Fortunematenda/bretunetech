@@ -27,6 +27,7 @@ export const productFormSchema = z.object({
   stockJhb: z.string().optional(),
   stockDbn: z.string().optional(),
   lowStockThreshold: z.string().optional(),
+  supplierAvailability: z.enum(['', 'A', 'B', 'C', 'D']).optional(),
   supplierName: z.string().optional(),
   sku: z.string().optional(),
   shippingDays: z.string().optional(),
@@ -56,6 +57,9 @@ export function getProductFormDefaultValues(initialData?: any): ProductFormValue
     stockDbn: initialData?.stockDbn !== undefined ? String(initialData.stockDbn) : '0',
     lowStockThreshold:
       initialData?.lowStockThreshold !== undefined ? String(initialData.lowStockThreshold) : '5',
+    supplierAvailability: (['A', 'B', 'C', 'D'].includes(initialData?.supplierAvailability)
+      ? initialData.supplierAvailability
+      : '') as ProductFormValues['supplierAvailability'],
     supplierName: initialData?.supplierName || '',
     sku: initialData?.sku || '',
     shippingDays: initialData?.shippingDays !== undefined ? String(initialData.shippingDays) : '3',

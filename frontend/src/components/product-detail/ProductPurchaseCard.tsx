@@ -26,6 +26,8 @@ import { useAuthStore } from '@/store/auth-store';
 import { storeButton } from '@/components/ui/button-variants';
 import { Separator } from '@/components/ui/separator';
 import { iconSize } from '@/lib/icons';
+import { supplierAvailabilityOf } from '@/lib/supplier-availability';
+import { SupplierAvailabilityNote } from './SupplierAvailabilityNote';
 
 const DEFAULT_DELIVER_TO = brand.location;
 
@@ -58,6 +60,7 @@ interface ProductPurchaseCardProps {
     images: { url: string; altText?: string }[];
     brand?: { name: string };
     supplierName?: string;
+    supplierAvailability?: string | null;
   };
   quantity: number;
   setQuantity: (q: number) => void;
@@ -122,6 +125,7 @@ export default function ProductPurchaseCard({
   const canIncrease = quantity < maxQty;
   const busy = localAction !== null || !canPurchase;
   const deliveryEstimate = formatDeliveryEstimate(product.shippingDays, requiresWarehouse);
+  const supplier = supplierAvailabilityOf(product);
 
   useEffect(() => {
     if (!token) return; // signed-out shoppers see DEFAULT_DELIVER_TO
@@ -200,8 +204,10 @@ export default function ProductPurchaseCard({
         )}
       </div>
 
-      {/* 2. Delivery summary */}
-      {inStock ? (
+      {/* 2. Delivery summary (supplier-held items: availability label instead of a count) */}
+      {supplier ? (
+        <SupplierAvailabilityNote info={supplier} className="mt-4" />
+      ) : inStock ? (
         <div className="mt-4 flex items-start gap-3">
           <Rocket aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
           <div>

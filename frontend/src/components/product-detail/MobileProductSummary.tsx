@@ -8,6 +8,8 @@ import { businessConfig } from '@/lib/businessConfig';
 import { brand } from '@/lib/brand';
 import { addressesApi } from '@/lib/api';
 import { useAuthStore } from '@/store/auth-store';
+import { supplierAvailabilityOf } from '@/lib/supplier-availability';
+import { SupplierAvailabilityNote } from './SupplierAvailabilityNote';
 
 const DEFAULT_DELIVER_TO = brand.location;
 
@@ -28,6 +30,7 @@ interface MobileProductSummaryProps {
     stockJhb?: number;
     stockDbn?: number;
     shippingDays?: number;
+    supplierAvailability?: string | null;
   };
   reviewStats: { average: number; count: number } | null;
   quantity: number;
@@ -54,6 +57,7 @@ export default function MobileProductSummary({
 }: MobileProductSummaryProps) {
   const { token } = useAuthStore();
   const [deliverTo, setDeliverTo] = useState(DEFAULT_DELIVER_TO);
+  const supplier = supplierAvailabilityOf(product);
   const stockCounts = {
     CPT: product.stockCpt ?? 0,
     JHB: product.stockJhb ?? 0,
@@ -102,7 +106,7 @@ export default function MobileProductSummary({
             {formatPrice(product.originalPrice)}
           </p>
         )}
-        {!inStock && (
+        {!inStock && !supplier && (
           <p className="mt-2 text-sm font-semibold text-red-600">Currently out of stock</p>
         )}
       </div>
@@ -161,7 +165,9 @@ export default function MobileProductSummary({
         </div>
       )}
 
-      {inStock && (
+      {supplier ? (
+        <SupplierAvailabilityNote info={supplier} />
+      ) : inStock && (
         <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-3">
           <Rocket className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
           <div>

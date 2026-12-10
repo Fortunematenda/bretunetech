@@ -1,6 +1,6 @@
 import { parse } from 'csv-parse/sync';
 import * as xlsx from 'xlsx';
-import { EMBEDDED_IMAGE_SCHEME, getEmbeddedImage, isPriceListWorkbook, parsePriceListWorkbook } from './price-list-parser';
+import { EMBEDDED_IMAGE_SCHEME, getEmbeddedImage, isPriceListWorkbook, parsePriceListWorkbook, supplierAvailabilityFromInfo } from './price-list-parser';
 import prisma from '../../lib/prisma';
 import { uploadImageFromUrl, uploadImageBuffer } from '../../lib/cloudinary';
 import { generateSlug } from '../../utils/slug';
@@ -332,7 +332,11 @@ export class ImportService {
           ...(dto.name !== undefined && { supplierTitle: dto.name }),
           ...(dto.description !== undefined && { supplierDescription: dto.description }),
           ...(dto.supplierSku !== undefined && { supplierSku: dto.supplierSku }),
-          ...(dto.additionalInfo !== undefined && { additionalInfo: dto.additionalInfo, supplierSpecifications: dto.additionalInfo }),
+          ...(dto.additionalInfo !== undefined && {
+            additionalInfo: dto.additionalInfo,
+            supplierSpecifications: dto.additionalInfo,
+            supplierAvailability: supplierAvailabilityFromInfo(dto.additionalInfo),
+          }),
           ...(dto.specifications !== undefined && dto.specifications.length > 0 && {
             specifications: {
               deleteMany: {},
@@ -468,6 +472,7 @@ export class ImportService {
           isFeatured: dto.isFeatured ?? false,
           status: 'DRAFT',
           additionalInfo: dto.additionalInfo || undefined,
+          supplierAvailability: supplierAvailabilityFromInfo(dto.additionalInfo),
           metaTitle: seoFields.metaTitle,
           metaDescription: seoFields.metaDescription,
           focusKeyword: seoFields.focusKeyword,

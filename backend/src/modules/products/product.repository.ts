@@ -627,6 +627,7 @@ export class ProductRepository {
         stockJhb: true,
         stockDbn: true,
         lowStockThreshold: true,
+        supplierAvailability: true,
         shippingDays: true,
         isFeatured: true,
         isActive: true,

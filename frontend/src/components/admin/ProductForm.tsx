@@ -252,6 +252,7 @@ export default function ProductForm({ productId, initialData }: ProductFormProps
         stockJhb: parseInt(values.stockJhb || '0', 10),
         stockDbn: parseInt(values.stockDbn || '0', 10),
         lowStockThreshold: parseInt(values.lowStockThreshold || '5', 10),
+        supplierAvailability: values.supplierAvailability || null,
         shippingDays: parseInt(values.shippingDays || '3', 10),
         isFeatured: values.isFeatured,
         isActive: values.isActive,
@@ -600,6 +601,21 @@ export default function ProductForm({ productId, initialData }: ProductFormProps
                   className="w-full px-3 py-2.5 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-primary transition-colors"
                 />
                 <p className="text-[10px] text-gray-500 mt-1">Alert when stock falls below this</p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">Supplier availability</label>
+                <select
+                  {...register('supplierAvailability')}
+                  className="w-full px-3 py-2.5 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:border-primary transition-colors"
+                >
+                  <option value="">Own stock (show quantity)</option>
+                  <option value="A">A: Stock item (in stock)</option>
+                  <option value="B">B: Limited stock</option>
+                  <option value="C">C: Low stock, confirm first</option>
+                  <option value="D">D: Order on request</option>
+                </select>
+                <p className="text-[10px] text-gray-500 mt-1">Set by supplier imports. Shows a label instead of a count.</p>
               </div>
 
               <div>

@@ -32,10 +32,21 @@ const iso = (value: unknown): string | null => {
 
 export type StockStatus = 'in_stock' | 'low_stock' | 'out_of_stock';
 
+export type SupplierAvailability = 'A' | 'B' | 'C' | 'D';
+
+export function publicSupplierAvailability(product: any): SupplierAvailability | null {
+  const v = String(product?.supplierAvailability ?? '').trim().toUpperCase();
+  return v === 'A' || v === 'B' || v === 'C' || v === 'D' ? v : null;
+}
+
 export function publicStockStatus(product: any): StockStatus {
   const warehouses = num(product.stockCpt) + num(product.stockJhb) + num(product.stockDbn);
   const available = Math.max(num(product.stockQuantity), warehouses);
   if (available <= 0) return 'out_of_stock';
+  // Supplier-held items: the availability code decides, not the placeholder quantity.
+  const supplier = publicSupplierAvailability(product);
+  if (supplier === 'A') return 'in_stock';
+  if (supplier === 'B' || supplier === 'C') return 'low_stock';
   const threshold = product.lowStockThreshold == null ? 5 : num(product.lowStockThreshold, 5);
   return available <= threshold ? 'low_stock' : 'in_stock';
 }
@@ -107,6 +118,7 @@ export function toPublicProductSummary(product: any) {
     stockJhb: num(product.stockJhb),
     stockDbn: num(product.stockDbn),
     stockStatus: publicStockStatus(product),
+    supplierAvailability: publicSupplierAvailability(product),
     sku: str(product.sku),
     isFeatured: Boolean(product.isFeatured),
     isBestSeller: Boolean(product.isBestSeller),
@@ -177,6 +189,7 @@ export const PUBLIC_PRODUCT_NESTED_SELECT = {
   stockJhb: true,
   stockDbn: true,
   lowStockThreshold: true,
+  supplierAvailability: true,
   sku: true,
   isFeatured: true,
   isBestSeller: true,
