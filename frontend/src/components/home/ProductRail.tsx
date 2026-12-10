@@ -17,8 +17,8 @@ interface Props {
   className?: string;
 }
 
-/** One line of product cards (Takealot-style): 4 / 5 / 6 per view with arrows. */
-export default function ProductRail({ title, subtitle, href, hrefLabel = 'View more', products, action, className }: Props) {
+/** One line of product cards: 4 / 5 / 6 per view with arrows. */
+export default function ProductRail({ title, subtitle, href, hrefLabel = 'See all', products, action, className }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);

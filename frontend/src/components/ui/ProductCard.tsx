@@ -241,7 +241,7 @@ export default function ProductCard({ product, returnUrl }: ProductCardProps) {
           </h3>
         </Link>
 
-        {/* Takealot-style reviews — mobile only; desktop keeps ATC row */}
+        {/* Star reviews: mobile only; desktop keeps the add-to-cart row */}
         <div
           className="mb-1 flex items-center gap-1 md:hidden"
           aria-label={

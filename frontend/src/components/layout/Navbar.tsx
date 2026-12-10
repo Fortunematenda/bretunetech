@@ -65,7 +65,7 @@ export default function Navbar() {
     if (!q) return;
     saveRecentSearch(q);
     router.push(`/products?search=${encodeURIComponent(q)}`);
-    // Keep the query in the input (Takealot-style); just close suggestions / mobile sheet.
+    // Keep the query in the input; just close suggestions / mobile sheet.
     setSearchResults([]);
     setShowSearchDropdown(false);
     setMobileSearchOpen(false);

@@ -7,6 +7,7 @@ import PremiumHero from '@/components/sections/PremiumHero';
 import DailyDeals from '@/components/sections/DailyDeals';
 import { toProductCardProduct } from '@/components/ui/EnhancedProductCard';
 import HomePromoBanner from '@/components/home/HomePromoBanner';
+import RecentlyViewed from '@/components/sections/RecentlyViewed';
 import HomeRails from '@/components/home/HomeRails';
 import PromoTiles from '@/components/home/PromoTiles';
 import MobileHomePage from '@/components/sections/MobileHomePage';
@@ -74,6 +75,8 @@ export default function HomeClient({ categories, brands, featuredProducts, heroS
         </div>
 
         <HomePromoBanner fallback={<PremiumHero initialSettings={heroSettings} />} />
+
+        <RecentlyViewed />
 
         <HomeRails
           categories={categories as any}

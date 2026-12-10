@@ -60,8 +60,8 @@ interface Props {
 }
 
 /**
- * Takealot-style stack of product rows:
- * Pick up where you left off → What to explore next → [middle] → Trending in … → Inspired by your browsing.
+ * Stack of product rows under the hero:
+ * Featured picks → [middle] → Popular in … → [after] → More like what you viewed → more Popular in ….
  */
 export default function HomeRails({ categories, featured, middle, after }: Props) {
   const { user } = useAuthStore();
@@ -78,7 +78,7 @@ export default function HomeRails({ categories, featured, middle, after }: Props
     [categories]
   );
 
-  // Recently viewed, refreshed from the API so price and stock are current.
+  // Recently viewed products (used to pick the 'More like what you viewed' categories).
   useEffect(() => {
     let cancelled = false;
     const stored = readViewed(user?.id);
@@ -109,13 +109,13 @@ export default function HomeRails({ categories, featured, middle, after }: Props
     };
   }, [user?.id]);
 
-  // Trending in top categories.
+  // Popular in the top categories.
   useEffect(() => {
     let cancelled = false;
     Promise.all(
       trendingCats.map(async (c) => ({
         key: c.slug,
-        title: `Trending in ${c.name}`,
+        title: `Popular in ${c.name}`,
         href: `/products/category/${c.slug}`,
         products: await listCategory(c.slug),
       }))
@@ -127,7 +127,7 @@ export default function HomeRails({ categories, featured, middle, after }: Props
     };
   }, [trendingCats]);
 
-  // Inspired by your browsing: more from the categories they looked at, minus what they saw.
+  // More like what you viewed: more from the categories they looked at, minus what they saw.
   useEffect(() => {
     let cancelled = false;
     if (viewedCats.length === 0) {
@@ -156,38 +156,15 @@ export default function HomeRails({ categories, featured, middle, after }: Props
     };
   }, [viewedCats, viewed]);
 
-  const clearViewed = () => {
-    try {
-      localStorage.removeItem(rvKey(user?.id));
-    } catch {
-      /* ignore */
-    }
-    setViewed([]);
-    setViewedCats([]);
-  };
-
   const [firstTrending, ...restTrending] = trending;
 
   return (
     <div className="divide-y divide-gray-100">
-      <ProductRail
-        title="Pick up where you left off"
-        products={viewed}
-        action={
-          <button
-            type="button"
-            onClick={clearViewed}
-            className="rounded-md border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 transition-colors hover:border-gray-400"
-          >
-            Clear all
-          </button>
-        }
-      />
-      <ProductRail title="What to explore next" href="/products?featured=true" products={featured} />
+      <ProductRail title="Featured picks" href="/products?featured=true" products={featured} />
       {middle}
       {firstTrending && <ProductRail key={firstTrending.key} title={firstTrending.title} href={firstTrending.href} products={firstTrending.products} />}
       {after}
-      {inspired.length >= MIN_PRODUCTS && <ProductRail title="Inspired by your browsing" products={inspired} />}
+      {inspired.length >= MIN_PRODUCTS && <ProductRail title="More like what you viewed" products={inspired} />}
       {restTrending.map((r) => (
         <ProductRail key={r.key} title={r.title} href={r.href} products={r.products} />
       ))}
