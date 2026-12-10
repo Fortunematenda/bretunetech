@@ -16,7 +16,7 @@ export default async function ProductDetailPage({
 
   return (
     <Suspense fallback={null}>
-      <ProductDetailClient initialProduct={product} />
+      <ProductDetailClient key={product.slug} initialProduct={product} />
     </Suspense>
   );
 }

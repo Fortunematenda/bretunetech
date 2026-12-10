@@ -98,6 +98,11 @@ export default function ProductDetailClient({ initialProduct }: { initialProduct
     return `Same-day dispatch from ${warehouses.join(' & ')}`;
   };
 
+  // Opening a product from another product page (related items, footer of the page) must start at the top.
+  useEffect(() => {
+    if (!window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  }, [slug]);
+
   // Client enhancements only — product body is server-rendered via initialProduct.
   useEffect(() => {
     const data = product;
