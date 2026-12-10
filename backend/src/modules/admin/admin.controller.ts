@@ -8,6 +8,7 @@ import { generateInvoicePDF } from '../../lib/pdf-generator';
 import { z } from 'zod';
 import prisma from '../../lib/prisma';
 import { catalogueCleanupService } from '../catalogue-cleanup/catalogue-cleanup.service';
+import { priceAdjustService } from '../products/price-adjust.service';
 import { mailer } from '../../lib/mailer';
 
 const router = Router();
@@ -539,6 +540,62 @@ router.post(
       adminUserId: req.user!.userId,
       adminEmail: req.user!.email,
     });
+    res.json(result);
+  })
+);
+
+// ── Bulk price adjust (% increase / decrease) ────────────────────────────────
+
+// POST /api/admin/prices/preview
+router.post(
+  '/prices/preview',
+  authenticate,
+  adminOnly,
+  validate(z.object({
+    percent: z.number().gt(-50).lte(100),
+  })),
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await priceAdjustService.preview(req.body.percent);
+    res.json(result);
+  })
+);
+
+// POST /api/admin/prices/apply
+router.post(
+  '/prices/apply',
+  authenticate,
+  adminOnly,
+  validate(z.object({
+    percent: z.number().gt(-50).lte(100),
+    confirmText: z.literal('ADJUST PRICES'),
+  })),
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await priceAdjustService.apply(req.body.percent, req.user!.userId);
+    res.json(result);
+  })
+);
+
+// GET /api/admin/prices/backups
+router.get(
+  '/prices/backups',
+  authenticate,
+  adminOnly,
+  asyncHandler(async (_req: Request, res: Response) => {
+    res.json({ backups: priceAdjustService.listBackups() });
+  })
+);
+
+// POST /api/admin/prices/restore
+router.post(
+  '/prices/restore',
+  authenticate,
+  adminOnly,
+  validate(z.object({
+    fileName: z.string().min(1).max(200),
+    confirmText: z.literal('RESTORE PRICES'),
+  })),
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await priceAdjustService.restore(req.body.fileName);
     res.json(result);
   })
 );

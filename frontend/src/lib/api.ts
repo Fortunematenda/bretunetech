@@ -376,6 +376,43 @@ export const adminApi = {
     const query = params ? '?' + new URLSearchParams(params).toString() : '';
     return `${API_URL}/admin/catalogue-cleanup/export.csv${query}`;
   },
+  priceAdjustPreview: (token: string, percent: number) =>
+    fetchApi<{
+      percent: number;
+      total: number;
+      direction: 'increase' | 'decrease';
+      sample: Array<{
+        id: string;
+        sku: string | null;
+        name: string;
+        sellingPrice: number;
+        newSelling: number;
+        originalPrice: number | null;
+        newOriginal: number | null;
+      }>;
+    }>('/admin/prices/preview', { token, method: 'POST', body: JSON.stringify({ percent }) }),
+  priceAdjustApply: (token: string, percent: number, confirmText: 'ADJUST PRICES') =>
+    fetchApi<{
+      percent: number;
+      updated: number;
+      backupFile: string;
+      direction: 'increase' | 'decrease';
+    }>('/admin/prices/apply', { token, method: 'POST', body: JSON.stringify({ percent, confirmText }) }),
+  priceAdjustBackups: (token: string) =>
+    fetchApi<{
+      backups: Array<{
+        fileName: string;
+        size: number;
+        modifiedAt: string;
+        percent: number | null;
+        productCount: number | null;
+      }>;
+    }>('/admin/prices/backups', { token }),
+  priceAdjustRestore: (token: string, fileName: string, confirmText: 'RESTORE PRICES') =>
+    fetchApi<{ restored: number; backupFile: string }>(
+      '/admin/prices/restore',
+      { token, method: 'POST', body: JSON.stringify({ fileName, confirmText }) },
+    ),
 };
 
 // Analytics
