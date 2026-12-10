@@ -2,16 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowRight, Cctv, FileText, Tag, Wrench } from 'lucide-react';
 import { fetchActiveAds } from '@/lib/ads-cache';
 
 type Tile = { id: string; title: string; subtitle?: string; cta?: string; href: string; imageUrl?: string; backgroundColor?: string };
 
 const DEFAULT_TILES = [
-  { id: 'd1', title: 'Installation services', subtitle: 'Wi-Fi, networking and CCTV set up on site', cta: 'Book a visit', href: '/services', Icon: Wrench, bg: 'from-[#003d7a] to-[#0062c4]' },
-  { id: 'd2', title: 'CCTV & security', subtitle: 'Cameras, NVRs and complete kits', cta: 'Shop CCTV', href: '/products?search=cctv', Icon: Cctv, bg: 'from-slate-800 to-slate-600' },
-  { id: 'd3', title: "Today's deals", subtitle: 'Limited-time prices on top brands', cta: 'See deals', href: '/products?discount=true', Icon: Tag, bg: 'from-red-600 to-orange-500' },
-  { id: 'd4', title: 'Business quote', subtitle: 'Bulk pricing and written quotes', cta: 'Get a quote', href: '/quote', Icon: FileText, bg: 'from-emerald-700 to-emerald-500' },
+  { id: 'd1', title: 'Installation services', subtitle: 'Wi-Fi, networking and CCTV set up on site', cta: 'Book a visit', href: '/services', image: '/assets/promo/installation.webp', Icon: Wrench, bg: 'from-[#003d7a] to-[#0062c4]' },
+  { id: 'd2', title: 'CCTV & security', subtitle: 'Cameras, NVRs and complete kits', cta: 'Shop CCTV', href: '/products?search=cctv', image: '/assets/promo/cctv-security.webp', Icon: Cctv, bg: 'from-slate-800 to-slate-600' },
+  { id: 'd3', title: "Today's deals", subtitle: 'Limited-time prices on top brands', cta: 'See deals', href: '/products?discount=true', image: '/assets/promo/todays-deals.webp', Icon: Tag, bg: 'from-red-600 to-orange-500' },
+  { id: 'd4', title: 'Business quote', subtitle: 'Bulk pricing and written quotes', cta: 'Get a quote', href: '/quote', image: '/assets/promo/business-quote.webp', Icon: FileText, bg: 'from-emerald-700 to-emerald-500' },
 ];
 
 /** Four promo tiles. Uses "Home promo tile" ads from Admin → Ads when present. */
@@ -60,7 +61,23 @@ export default function PromoTiles() {
             )}
           </Link>
         ))}
-        {fillers.map(({ id, title, subtitle, cta, href, Icon, bg }) => (
+        {fillers.map(({ id, title, subtitle, cta, href, image, Icon, bg }) =>
+          image ? (
+            <Link
+              key={id}
+              href={href}
+              className="group relative block aspect-[4/5] overflow-hidden rounded-xl"
+              aria-label={`${title}: ${cta}`}
+            >
+              <Image
+                src={image}
+                alt={`${title}. ${subtitle}`}
+                fill
+                sizes="(min-width: 1024px) 25vw, 50vw"
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </Link>
+          ) : (
           <Link
             key={id}
             href={href}
@@ -79,7 +96,8 @@ export default function PromoTiles() {
               </span>
             </div>
           </Link>
-        ))}
+          )
+        )}
       </div>
     </section>
   );
