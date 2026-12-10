@@ -5,6 +5,15 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 import { getHeroSettings, HeroSettings } from '@/lib/hero-api';
+import NetworkMotionPath from '@/components/sections/NetworkMotionPath';
+import { ArrowRight, BatteryCharging, Cctv, CheckCircle2, Wifi, Wrench } from 'lucide-react';
+
+const HERO_TILES = [
+  { href: '/products?search=wifi', title: 'Networking & Wi-Fi', sub: 'Routers, switches, access points', Icon: Wifi },
+  { href: '/products?search=cctv', title: 'CCTV & Security', sub: 'Cameras, NVRs, access control', Icon: Cctv },
+  { href: '/products?search=ups', title: 'Power & Backup', sub: 'UPS, inverters, batteries', Icon: BatteryCharging },
+  { href: '/services', title: 'Installation', sub: 'On-site setup and support', Icon: Wrench },
+];
 
 /* Must match backend default in hero.service.ts — mismatch caused stretch-on-refresh */
 const DEFAULT_HERO_HEIGHT = 'clamp(280px, 35vh, 400px)';
@@ -263,152 +272,100 @@ const PremiumHero: React.FC<PremiumHeroProps> = ({ initialSettings = null }) => 
             ))}
           </motion.div>
 
-          <motion.div style={{ y: springY1 }} className="absolute inset-0">
-            {settings.wifiSignals.map((signal, i) => (
-              <WiFiSignal key={i} {...signal} />
-            ))}
-          </motion.div>
+          {/* GSAP MotionPath: signal packet travels the network curve */}
+          <NetworkMotionPath />
 
-          <motion.div style={{ y: springY3 }} className="absolute inset-0">
-            {particles.map((p, i) => (
-              <Particle key={i} {...p} />
-            ))}
-          </motion.div>
+          {/* Darken the left side so the copy stays crisp over the background */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#001a3d]/80 via-[#001a3d]/40 to-transparent" />
 
-          <motion.div
-            style={{ y: springY1 }}
-            className="relative z-10 flex h-full w-full flex-col overflow-hidden px-2 py-4 sm:px-4 md:px-6 lg:px-8"
-          >
-            {settings.badge.visible && (
-              <motion.div
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-                className={`mb-2 w-full sm:mb-3 flex ${
-                  settings.badge.position?.horizontal === 'left'
-                    ? 'justify-start text-left'
-                    : settings.badge.position?.horizontal === 'right'
-                      ? 'justify-end text-right'
-                      : 'justify-center text-center'
-                }`}
-              >
-                <span className="max-w-[90vw] break-normal rounded-lg bg-orange-500/20 px-2 py-1 text-center text-[8px] font-semibold uppercase leading-tight text-orange-400 sm:px-4 sm:py-1.5 sm:text-xs">
+          <div className="relative z-10 mx-auto grid h-full w-full max-w-7xl grid-cols-1 items-center gap-8 px-6 py-6 lg:grid-cols-[1.15fr_1fr] lg:px-8">
+            {/* Left: admin-managed copy */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="text-center lg:text-left"
+            >
+              {settings.badge.visible && (
+                <span className="inline-block rounded-full bg-orange-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-orange-300 ring-1 ring-orange-400/30">
                   {settings.badge.text}
                 </span>
-              </motion.div>
-            )}
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className={`mb-2 w-full sm:mb-3 flex ${
-                settings.headlinePosition?.horizontal === 'left'
-                  ? 'justify-start text-left'
-                  : settings.headlinePosition?.horizontal === 'right'
-                    ? 'justify-end text-right'
-                    : 'justify-center text-center'
-              }`}
-            >
-              <h1
-                className="break-words px-2 text-base font-bold leading-tight text-white sm:px-0 sm:text-lg md:text-xl lg:text-2xl xl:text-3xl"
-                style={{ textShadow: '0 2px 20px rgba(0,0,0,0.5)' }}
-              >
-                {settings.headline}
-                <br className="hidden sm:block" />
+              )}
+              <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white lg:text-[2.1rem] xl:text-[2.4rem]">
+                {settings.headline}{' '}
                 <span className="text-orange-400">{settings.headlineHighlight}</span>
               </h1>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className={`mb-4 w-full sm:mb-5 flex ${
-                settings.subheadlinePosition?.horizontal === 'left'
-                  ? 'justify-start text-left'
-                  : settings.subheadlinePosition?.horizontal === 'right'
-                    ? 'justify-end text-right'
-                    : 'justify-center text-center'
-              }`}
-            >
-              <p
-                className="max-w-full break-words px-3 text-[10px] text-gray-300 sm:max-w-2xl sm:px-0 sm:text-xs md:text-sm lg:text-base"
-                style={{ textShadow: '0 1px 10px rgba(0,0,0,0.5)' }}
-              >
+              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-blue-50/90 lg:mx-0 lg:text-base">
                 {settings.subheadline}
               </p>
-            </motion.div>
 
-            {settings.contentImageUrl && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: 0.7 }}
-                className={`mb-4 w-full sm:mb-5 flex ${
-                  settings.contentImagePosition?.horizontal === 'left'
-                    ? 'justify-start'
-                    : settings.contentImagePosition?.horizontal === 'right'
-                      ? 'justify-end'
-                      : 'justify-center'
-                }`}
-              >
+              {settings.contentImageUrl && (
                 <Image
                   src={settings.contentImageUrl}
                   alt=""
                   width={640}
                   height={256}
-                  className="max-h-48 w-auto max-w-full rounded-lg object-contain sm:max-h-64"
-                  // Only one LCP candidate: prefer background when present
+                  className="mx-auto mt-4 max-h-32 w-auto max-w-full rounded-lg object-contain lg:mx-0"
                   priority={!settings.backgroundImageUrl}
                   loading={settings.backgroundImageUrl ? 'lazy' : undefined}
                 />
-              </motion.div>
-            )}
+              )}
 
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+                {settings.ctaButtons.map((cta, i) => (
+                  <Link
+                    key={i}
+                    href={cta.link}
+                    className={`rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors ${
+                      cta.style === 'primary'
+                        ? 'bg-orange-500 text-white shadow-lg shadow-orange-900/20 hover:bg-orange-600'
+                        : 'border border-white/40 bg-white/5 text-white hover:bg-white/15'
+                    }`}
+                  >
+                    {cta.text}
+                  </Link>
+                ))}
+              </div>
+
+              <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[13px] text-white/85 lg:justify-start">
+                {settings.trustIndicators
+                  .filter((t) => t.visible)
+                  .map((indicator, i) => (
+                    <li key={i} className="flex items-center gap-1.5">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                      {indicator.text}
+                    </li>
+                  ))}
+              </ul>
+            </motion.div>
+
+            {/* Right: quick ways into the store */}
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.8 }}
-              className={`flex w-full flex-col items-center gap-2 px-2 sm:w-auto sm:flex-row sm:gap-3 sm:px-0 ${
-                settings.ctaButtonsPosition?.horizontal === 'left'
-                  ? 'justify-start sm:justify-start'
-                  : settings.ctaButtonsPosition?.horizontal === 'right'
-                    ? 'justify-end sm:justify-end'
-                    : 'justify-center sm:justify-center'
-              }`}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="hidden grid-cols-2 gap-3 lg:grid"
             >
-              {settings.ctaButtons.map((cta, i) => (
+              {HERO_TILES.map(({ href, title, sub, Icon }) => (
                 <Link
-                  key={i}
-                  href={cta.link}
-                  className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:px-6 sm:py-2.5 sm:text-sm ${
-                    cta.style === 'primary'
-                      ? 'bg-orange-500 text-white shadow-lg hover:bg-orange-600 hover:shadow-orange-500/30'
-                      : 'border border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20'
-                  }`}
+                  key={title}
+                  href={href}
+                  className="group flex items-start gap-3 rounded-xl border border-white/15 bg-white/[0.07] p-4 text-white transition-colors hover:border-white/30 hover:bg-white/[0.12]"
                 >
-                  {cta.text}
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#003d7a]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-1 text-sm font-semibold">
+                      {title}
+                      <ArrowRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-snug text-blue-100/80">{sub}</span>
+                  </span>
                 </Link>
               ))}
             </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 1 }}
-              className="mt-4 flex flex-wrap justify-center gap-3 px-2 text-[9px] text-gray-400 sm:mt-6 sm:gap-4 sm:px-0 sm:text-[10px] md:text-xs"
-            >
-              {settings.trustIndicators
-                .filter((t) => t.visible)
-                .map((indicator, i) => (
-                  <div key={i} className="flex items-center gap-1 sm:gap-1.5">
-                    <div className="h-1 w-1 rounded-full bg-green-400 sm:h-1.5 sm:w-1.5" />
-                    <span className="whitespace-nowrap">{indicator.text}</span>
-                  </div>
-                ))}
-            </motion.div>
-          </motion.div>
+          </div>
         </>
       )}
     </div>

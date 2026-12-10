@@ -4,6 +4,7 @@ import { useRef, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { brandsApi } from '@/lib/api';
 import Link from 'next/link';
+import { resolveBrandLogo } from '@/lib/brand-logos';
 
 export default function BrandLogos() {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -54,7 +55,9 @@ export default function BrandLogos() {
     return () => clearInterval(interval);
   }, []);
 
-  const BrandItem = ({ brand }: { brand: any }) => (
+  const BrandItem = ({ brand }: { brand: any }) => {
+    const logo = resolveBrandLogo(brand);
+    return (
     <Link
       href={`/brands/${brand.slug}`}
       className={`shrink-0 flex items-center justify-center px-3 py-2 rounded-xl hover:bg-gray-50 transition-colors ${
@@ -63,26 +66,29 @@ export default function BrandLogos() {
       style={{ minWidth: isMobile ? 80 : undefined, maxWidth: isMobile ? 140 : undefined }}
       title={brand.name}
     >
-      {brand.logoUrl ? (
+      {logo ? (
         <img
-          src={brand.logoUrl}
+          src={logo}
           alt={brand.name}
-          className="h-8 w-auto object-contain"
-          style={{ maxWidth: '100%' }}
+          className="h-8 w-[5.5rem] object-contain"
+          loading="lazy"
+          decoding="async"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
-            target.style.display = 'none';
-            const parent = target.parentElement;
-            if (parent) {
-              parent.innerHTML = `<span style="font-size:11px;font-weight:700;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block;text-align:center">${brand.name}</span>`;
-            }
+            target.replaceWith(
+              Object.assign(document.createElement('span'), {
+                className: 'text-xs font-bold text-gray-500 text-center leading-tight line-clamp-2',
+                textContent: brand.name,
+              }),
+            );
           }}
         />
       ) : (
         <span className="text-xs font-bold text-gray-500 text-center leading-tight line-clamp-2">{brand.name}</span>
       )}
     </Link>
-  );
+    );
+  };
 
   return (
     <div
