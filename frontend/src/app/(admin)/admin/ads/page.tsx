@@ -795,7 +795,7 @@ export default function AdminAdsPage() {
                     <option value="left">Left Sidebar</option>
                     <option value="right">Right Sidebar</option>
                     <option value="home-banner">Home page banner (wide image, 1600×400)</option>
-                    <option value="home-tile">Home page promo tile (4 in a row)</option>
+                    <option value="home-tile">Home page promo tile (6 in a row)</option>
                   </select>
                 </div>
               </div>

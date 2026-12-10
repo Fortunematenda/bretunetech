@@ -3,19 +3,21 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Cctv, FileText, Tag, Wrench } from 'lucide-react';
+import { ArrowRight, BatteryCharging, Cctv, FileText, Tag, Wifi, Wrench } from 'lucide-react';
 import { fetchActiveAds } from '@/lib/ads-cache';
 
 type Tile = { id: string; title: string; subtitle?: string; cta?: string; href: string; imageUrl?: string; backgroundColor?: string };
 
 const DEFAULT_TILES = [
   { id: 'd1', title: 'Installation services', subtitle: 'Wi-Fi, networking and CCTV set up on site', cta: 'Book a visit', href: '/services', image: '/assets/promo/installation.webp', Icon: Wrench, bg: 'from-[#003d7a] to-[#0062c4]' },
+  { id: 'd5', title: 'Wi-Fi & networking', subtitle: 'Routers, mesh systems and networking essentials', cta: 'Shop now', href: '/products?search=wifi', image: '/assets/promo/wifi-networking.webp', Icon: Wifi, bg: 'from-sky-700 to-cyan-500' },
   { id: 'd2', title: 'CCTV & security', subtitle: 'Cameras, NVRs and complete kits', cta: 'Shop CCTV', href: '/products?search=cctv', image: '/assets/promo/cctv-security.webp', Icon: Cctv, bg: 'from-slate-800 to-slate-600' },
+  { id: 'd6', title: 'Power & backup', subtitle: 'UPS, inverters and reliable backup power', cta: 'Shop now', href: '/products?search=ups', image: '/assets/promo/power-backup.webp', Icon: BatteryCharging, bg: 'from-amber-600 to-yellow-500' },
   { id: 'd3', title: "Today's deals", subtitle: 'Limited-time prices on top brands', cta: 'See deals', href: '/products?discount=true', image: '/assets/promo/todays-deals.webp', Icon: Tag, bg: 'from-red-600 to-orange-500' },
   { id: 'd4', title: 'Business quote', subtitle: 'Bulk pricing and written quotes', cta: 'Get a quote', href: '/quote', image: '/assets/promo/business-quote.webp', Icon: FileText, bg: 'from-emerald-700 to-emerald-500' },
 ];
 
-/** Four promo tiles. Uses "Home promo tile" ads from Admin → Ads when present. */
+/** Six promo tiles. Uses "Home promo tile" ads from Admin → Ads when present. */
 export default function PromoTiles() {
   const [tiles, setTiles] = useState<Tile[] | null>(null);
 
@@ -26,7 +28,7 @@ export default function PromoTiles() {
       const fromAdmin = (ads || [])
         .filter((a: any) => a?.type === 'home-tile' && a?.href)
         .sort((a: any, b: any) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-        .slice(0, 4)
+        .slice(0, 6)
         .map((a: any) => ({ id: a.id, title: a.title, subtitle: a.subtitle, cta: a.cta, href: a.href, imageUrl: a.imageUrl, backgroundColor: a.backgroundColor }));
       setTiles(fromAdmin);
     });
@@ -35,13 +37,13 @@ export default function PromoTiles() {
     };
   }, []);
 
-  // Admin tiles come first; built-in tiles fill any remaining slots so the row is always 4.
+  // Admin tiles come first; built-in tiles fill any remaining slots so the row is always 6.
   const adminTiles = tiles ?? [];
-  const fillers = DEFAULT_TILES.slice(0, Math.max(0, 4 - adminTiles.length));
+  const fillers = DEFAULT_TILES.slice(0, Math.max(0, 6 - adminTiles.length));
 
   return (
     <section className="bg-white px-4 py-5 sm:px-6 lg:px-8">
-      <div className="mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {adminTiles.map((t) => (
           <Link
             key={t.id}
@@ -73,7 +75,7 @@ export default function PromoTiles() {
                 src={image}
                 alt={`${title}. ${subtitle}`}
                 fill
-                sizes="(min-width: 640px) 220px, 50vw"
+                sizes="(min-width: 1280px) 210px, (min-width: 640px) 33vw, 50vw"
                 className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
             </Link>
