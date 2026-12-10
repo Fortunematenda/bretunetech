@@ -1,7 +1,8 @@
 import { parse } from 'csv-parse/sync';
 import * as xlsx from 'xlsx';
+import { EMBEDDED_IMAGE_SCHEME, getEmbeddedImage, isPriceListWorkbook, parsePriceListWorkbook } from './price-list-parser';
 import prisma from '../../lib/prisma';
-import { uploadImageFromUrl } from '../../lib/cloudinary';
+import { uploadImageFromUrl, uploadImageBuffer } from '../../lib/cloudinary';
 import { generateSlug } from '../../utils/slug';
 import { logger } from '../../lib/logger';
 import { seoService } from '../seo/seo.service';
@@ -222,6 +223,19 @@ export class ImportService {
     let uploadError: string | null = null;
 
     for (const group of imageGroups) {
+      // Pictures embedded in a supplier price list: upload the bytes we pulled from the workbook.
+      if (group.startsWith(EMBEDDED_IMAGE_SCHEME)) {
+        const img = getEmbeddedImage(group);
+        const uploaded = img
+          ? await uploadImageBuffer(img.buffer, `${productName}.${img.ext}`, 'bretunetech/products')
+          : null;
+        if (uploaded?.url) uploadedImages.push({ url: uploaded.url, altText: productName });
+        else uploadError = img
+          ? 'Embedded image could not be uploaded (check Cloudinary settings)'
+          : 'Embedded image expired; re-upload the price list to import its pictures';
+        continue;
+      }
+
       // Split by pipe and keep only tokens that look like image URLs (http/https or local /assets)
       const urls = group
         .split('|')
@@ -585,6 +599,10 @@ export class ImportService {
   // ─── Parse Excel buffer into rows ─────────────────────
   private parseExcel(buffer: Buffer): any[] {
     const workbook = xlsx.read(buffer, { type: 'buffer' });
+    // Print-style supplier price lists (banner, headings between products, many tabs).
+    if (isPriceListWorkbook(workbook)) {
+      return parsePriceListWorkbook(workbook, buffer);
+    }
     const sheetName = workbook.SheetNames[0];
     if (!sheetName) {
       throw new BadRequestError('Excel file has no sheets');
