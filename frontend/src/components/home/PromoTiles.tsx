@@ -41,7 +41,7 @@ export default function PromoTiles() {
 
   return (
     <section className="bg-white px-4 py-5 sm:px-6 lg:px-8">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4">
         {adminTiles.map((t) => (
           <Link
             key={t.id}
@@ -73,7 +73,7 @@ export default function PromoTiles() {
                 src={image}
                 alt={`${title}. ${subtitle}`}
                 fill
-                sizes="(min-width: 1024px) 25vw, 50vw"
+                sizes="(min-width: 640px) 220px, 50vw"
                 className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
             </Link>
