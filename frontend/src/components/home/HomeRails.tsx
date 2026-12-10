@@ -17,15 +17,30 @@ const MIN_CATEGORY_PRODUCTS = 2;
 /** Always lead with networking the way CCTV used to dominate the homepage rails. */
 const PINNED_HOME_RAILS = [
   { slug: 'internet-networking', name: 'Internet & Networking' },
+  { slug: 'wireless-solutions', name: 'Wireless Solutions' },
   { slug: 'network-switches', name: 'Network Switches' },
   { slug: 'wifi', name: 'Wi-Fi' },
-  { slug: 'wireless-solutions', name: 'Wireless Solutions' },
 ] as const;
+/** Child/alias categories already covered by a pinned parent — never show a second rail. */
+const RAIL_ALIAS_SLUGS = new Set([
+  'antennas',
+  'outdoor-wireless',
+  'point-to-point-links',
+  'wireless-bridges',
+  'routers',
+  'mesh-wifi-systems',
+  'access-points',
+  'wifi-extenders',
+  'networking',
+]);
 const NETWORKING_RAIL_LIMIT = 18;
 const NETWORKING_POOL = 80;
 /** Cheap connector SKUs that dominated the networking rail after the category move. */
 const NETWORKING_ACCESSORY_RE =
   /\b(rj45|modular\s*plug|boots?(?:\s+for|\s+rj45)?|cable\s*boot|midcoupler|keystone|faceplate|blanking\s*plate)\b/i;
+/** Outdoor / PtP gear that belongs in Wireless, not the main networking plugs/routers row. */
+const WIRELESS_GEAR_RE =
+  /\b(lhg|litebeam|airmax|airfiber|wireless\s*wire|nanobeam|powerbeam|rocket|uisp|ptp|ptmp|\bcpe\b|antenna|dish|sector|bridge)\b/i;
 
 function rvKey(userId?: string) {
   return `recentlyViewed_${userId ?? 'guest'}`;
@@ -142,7 +157,7 @@ function fromStored(p: any): ProductCardProduct {
 async function listCategory(
   slug: string,
   limit = 12,
-  opts?: { diversify?: boolean },
+  opts?: { diversify?: boolean; excludeIds?: Set<string> },
 ): Promise<ProductCardProduct[]> {
   try {
     const fetchLimit = opts?.diversify ? Math.max(limit * 4, NETWORKING_POOL) : Math.max(limit * 3, 24);
@@ -153,11 +168,38 @@ async function listCategory(
       // Prefer higher-value gear in the pool before we randomise/mix brands.
       ...(opts?.diversify ? { sort: 'price_desc' } : {}),
     });
-    const products = filterRailReady((data.products || []) as ProductCardProduct[]);
+    let products = filterRailReady((data.products || []) as ProductCardProduct[]);
+    if (opts?.excludeIds?.size) {
+      products = products.filter((p) => !opts.excludeIds!.has(p.id));
+    }
     return opts?.diversify ? diversifyNetworkingRail(products, limit) : products.slice(0, limit);
   } catch {
     return [];
   }
+}
+
+/** Build a full Wireless row: category + antennas + outdoor gear from networking. */
+async function listWirelessRail(limit: number, excludeIds: Set<string>): Promise<ProductCardProduct[]> {
+  const [wireless, antennas, networkingPool] = await Promise.all([
+    listCategory('wireless-solutions', limit, { diversify: true, excludeIds }),
+    listCategory('antennas', limit, { diversify: true, excludeIds }),
+    productsApi
+      .list({ category: 'internet-networking', limit: String(NETWORKING_POOL), inStock: 'true', sort: 'price_desc' })
+      .then((data) => filterRailReady((data.products || []) as ProductCardProduct[]))
+      .catch(() => [] as ProductCardProduct[]),
+  ]);
+
+  const outdoor = networkingPool.filter(
+    (p) => !excludeIds.has(p.id) && WIRELESS_GEAR_RE.test(p.name || ''),
+  );
+  const merged: ProductCardProduct[] = [];
+  const seen = new Set<string>();
+  for (const p of [...wireless, ...antennas, ...outdoor]) {
+    if (seen.has(p.id) || excludeIds.has(p.id)) continue;
+    seen.add(p.id);
+    merged.push(p);
+  }
+  return diversifyNetworkingRail(merged, limit);
 }
 
 interface Props {
@@ -208,24 +250,25 @@ export default function HomeRails({ categories, featured, middle, after }: Props
         continue;
       }
       // Still try fetching even if the category list omitted an empty/legacy slug.
-      pinned.push({ id: pin.slug, name: pin.name, slug: pin.slug, _count: { products: MIN_CATEGORY_PRODUCTS } });
+      pinned.push({ id: pin.slug, name: pin.name, slug: pin.slug, _count: { products: MIN_PRODUCTS } });
     }
     const rest = categories.filter(
       (c) =>
         c?.slug &&
         c?.name &&
         !JUNK_RE.test(c.name.trim()) &&
+        !RAIL_ALIAS_SLUGS.has(c.slug) &&
         !PINNED_HOME_RAILS.some((p) => p.slug === c.slug) &&
-        (c._count?.products ?? MIN_CATEGORY_PRODUCTS) >= MIN_CATEGORY_PRODUCTS,
+        (c._count?.products ?? 0) >= MIN_PRODUCTS,
     );
-    // Networking first, then other stocked categories — up to 5 rails total.
+    // Networking first, then other stocked categories — up to 4 full rails.
     const merged = [...pinned, ...rest];
     const seen = new Set<string>();
     return merged.filter((c) => {
-      if (seen.has(c.slug)) return false;
+      if (seen.has(c.slug) || RAIL_ALIAS_SLUGS.has(c.slug)) return false;
       seen.add(c.slug);
       return true;
-    }).slice(0, 5);
+    }).slice(0, 4);
   }, [categories]);
 
   // Recently viewed products (used to pick the 'More like what you viewed' categories).
@@ -259,24 +302,47 @@ export default function HomeRails({ categories, featured, middle, after }: Props
     };
   }, [user?.id]);
 
-  // Popular in networking (+ other top categories), with a fuller networking row.
+  // Build rails sequentially so the same SKU never appears in two Popular rows.
   useEffect(() => {
     let cancelled = false;
-    Promise.all(
-      trendingCats.map(async (c) => {
-        const isNetworking = PINNED_HOME_RAILS.some((p) => p.slug === c.slug);
-        return {
+    (async () => {
+      const usedIds = new Set<string>();
+      const rails: Rail[] = [];
+
+      for (const c of trendingCats) {
+        if (cancelled) return;
+        const isNetworking = c.slug === 'internet-networking';
+        const isWireless = c.slug === 'wireless-solutions';
+        let products: ProductCardProduct[] = [];
+
+        if (isWireless) {
+          products = await listWirelessRail(NETWORKING_RAIL_LIMIT, usedIds);
+        } else if (isNetworking) {
+          // Keep outdoor PtP gear for the Wireless row so Networking stays routers/switches/APs.
+          const pool = await listCategory(c.slug, NETWORKING_POOL, { diversify: false, excludeIds: usedIds });
+          const indoor = pool.filter((p) => !WIRELESS_GEAR_RE.test(p.name || ''));
+          products = diversifyNetworkingRail(indoor.length >= MIN_PRODUCTS ? indoor : pool, NETWORKING_RAIL_LIMIT);
+        } else {
+          products = await listCategory(c.slug, NETWORKING_RAIL_LIMIT, {
+            diversify: true,
+            excludeIds: usedIds,
+          });
+        }
+
+        products = products.filter((p) => !usedIds.has(p.id));
+        // Same layout as Popular in Networking: only full product rows, no sparse filler tiles.
+        if (products.length < MIN_PRODUCTS) continue;
+        for (const p of products) usedIds.add(p.id);
+        rails.push({
           key: c.slug,
           title: `Popular in ${c.name}`,
           href: `/products/category/${c.slug}`,
-          products: await listCategory(c.slug, isNetworking ? NETWORKING_RAIL_LIMIT : 12, {
-            diversify: isNetworking,
-          }),
-        };
-      }),
-    ).then((rails) => {
-      if (!cancelled) setTrending(rails.filter((r) => r.products.length >= MIN_CATEGORY_PRODUCTS));
-    });
+          products,
+        });
+      }
+
+      if (!cancelled) setTrending(rails);
+    })();
     return () => {
       cancelled = true;
     };
@@ -317,11 +383,13 @@ export default function HomeRails({ categories, featured, middle, after }: Props
     <div className="divide-y divide-gray-100">
       <ProductRail title="Featured picks" href="/products?featured=true" products={liveFeatured ?? featured} />
       {middle}
-      {firstTrending && <ProductRail key={firstTrending.key} title={firstTrending.title} href={firstTrending.href} products={firstTrending.products} fillShortRow />}
+      {firstTrending && (
+        <ProductRail key={firstTrending.key} title={firstTrending.title} href={firstTrending.href} products={firstTrending.products} />
+      )}
       {after}
       {inspired.length >= MIN_PRODUCTS && <ProductRail title="More like what you viewed" products={inspired} />}
       {restTrending.map((r) => (
-        <ProductRail key={r.key} title={r.title} href={r.href} products={r.products} fillShortRow />
+        <ProductRail key={r.key} title={r.title} href={r.href} products={r.products} />
       ))}
     </div>
   );
