@@ -72,6 +72,24 @@ export default function HomeRails({ categories, featured, middle, after }: Props
   const [viewedCats, setViewedCats] = useState<string[]>([]);
   const [trending, setTrending] = useState<Rail[]>([]);
   const [inspired, setInspired] = useState<ProductCardProduct[]>([]);
+  // The server copy can be up to a minute old; refresh it in the browser so newly featured products show at once.
+  const [liveFeatured, setLiveFeatured] = useState<ProductCardProduct[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    productsApi
+      .list({ featured: 'true', limit: '20' })
+      .then((data) => {
+        if (cancelled) return;
+        const list = (data.products || []) as any[];
+        const rank = (p: any) => (p.stockStatus === 'out_of_stock' ? 2 : p.stockStatus === 'low_stock' ? 1 : 0);
+        setLiveFeatured([...list].sort((a, b) => rank(a) - rank(b)).slice(0, 10) as ProductCardProduct[]);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const trendingCats = useMemo(
     () =>
@@ -163,7 +181,7 @@ export default function HomeRails({ categories, featured, middle, after }: Props
 
   return (
     <div className="divide-y divide-gray-100">
-      <ProductRail title="Featured picks" href="/products?featured=true" products={featured} />
+      <ProductRail title="Featured picks" href="/products?featured=true" products={liveFeatured ?? featured} />
       {middle}
       {firstTrending && <ProductRail key={firstTrending.key} title={firstTrending.title} href={firstTrending.href} products={firstTrending.products} fillShortRow />}
       {after}

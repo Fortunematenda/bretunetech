@@ -42,7 +42,7 @@ async function fetchBrands() {
 
 async function fetchFeaturedProducts() {
   try {
-    const data = await fetchJson('/products?featured=true&limit=20', 60);
+    const data = await fetchJson('/products?featured=true&limit=20', 15);
     const mapped = (data.products || []).map((p: any) => ({
       id: p.id,
       slug: p.slug,

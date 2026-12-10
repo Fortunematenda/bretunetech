@@ -236,7 +236,32 @@ function ContinueShoppingCard({ item }: { item: any }) {
 }
 
 /* --- Main Component --- */
-export default function MobileHomePage({ categories, brands, featuredProducts }: Props) {
+export default function MobileHomePage({ categories, brands, featuredProducts: serverFeatured }: Props) {
+  // Server copy can be slightly stale; refresh in the browser so newly featured products show at once.
+  const [liveFeatured, setLiveFeatured] = useState<FeaturedProduct[] | null>(null);
+  const featuredProducts = liveFeatured ?? serverFeatured;
+
+  useEffect(() => {
+    let cancelled = false;
+    productsApi.list({ featured: 'true', limit: '20' }).then((data: any) => {
+      if (cancelled) return;
+      const rank = (p: any) => (p.stockStatus === 'out_of_stock' ? 2 : p.stockStatus === 'low_stock' ? 1 : 0);
+      const list = [...((data.products || []) as any[])].sort((a, b) => rank(a) - rank(b)).slice(0, 10);
+      setLiveFeatured(list.map((p: any) => ({
+        id: p.id,
+        slug: p.slug,
+        name: p.displayName || p.name,
+        price: p.sellingPrice,
+        originalPrice: p.originalPrice,
+        image: pickProductImageUrl(p.images),
+        badge: p.tags?.map((t: any) => t.tag).join(', ') || undefined,
+        stock: (p.stockStatus === 'out_of_stock' ? 'out' : p.stockStatus === 'low_stock' ? 'low' : 'in') as 'in' | 'low' | 'out',
+        shipsToday: p.stockQuantity > 0,
+      })));
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
   const [dealProducts, setDealProducts] = useState<FeaturedProduct[]>([]);
   const [recentlyViewed, setRecentlyViewed] = useState<any[]>([]);
 
