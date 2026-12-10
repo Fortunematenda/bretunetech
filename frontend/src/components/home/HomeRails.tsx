@@ -12,6 +12,8 @@ type Rail = { key: string; title: string; href: string; products: ProductCardPro
 const JUNK_RE = /:|^general$|^material|^brand name/i;
 // A row needs at least a full line (6 on desktop) or it looks half empty.
 const MIN_PRODUCTS = 6;
+// Category rows still show with fewer products; the rest of the line is filled with tiles.
+const MIN_CATEGORY_PRODUCTS = 2;
 
 function rvKey(userId?: string) {
   return `recentlyViewed_${userId ?? 'guest'}`;
@@ -74,7 +76,7 @@ export default function HomeRails({ categories, featured, middle, after }: Props
   const trendingCats = useMemo(
     () =>
       categories
-        .filter((c) => c?.slug && c?.name && !JUNK_RE.test(c.name.trim()) && (c._count?.products ?? MIN_PRODUCTS) >= MIN_PRODUCTS)
+        .filter((c) => c?.slug && c?.name && !JUNK_RE.test(c.name.trim()) && (c._count?.products ?? MIN_CATEGORY_PRODUCTS) >= MIN_CATEGORY_PRODUCTS)
         .slice(0, 3),
     [categories]
   );
@@ -121,7 +123,7 @@ export default function HomeRails({ categories, featured, middle, after }: Props
         products: await listCategory(c.slug),
       }))
     ).then((rails) => {
-      if (!cancelled) setTrending(rails.filter((r) => r.products.length >= MIN_PRODUCTS));
+      if (!cancelled) setTrending(rails.filter((r) => r.products.length >= MIN_CATEGORY_PRODUCTS));
     });
     return () => {
       cancelled = true;
@@ -163,11 +165,11 @@ export default function HomeRails({ categories, featured, middle, after }: Props
     <div className="divide-y divide-gray-100">
       <ProductRail title="Featured picks" href="/products?featured=true" products={featured} />
       {middle}
-      {firstTrending && <ProductRail key={firstTrending.key} title={firstTrending.title} href={firstTrending.href} products={firstTrending.products} />}
+      {firstTrending && <ProductRail key={firstTrending.key} title={firstTrending.title} href={firstTrending.href} products={firstTrending.products} fillShortRow />}
       {after}
       {inspired.length >= MIN_PRODUCTS && <ProductRail title="More like what you viewed" products={inspired} />}
       {restTrending.map((r) => (
-        <ProductRail key={r.key} title={r.title} href={r.href} products={r.products} />
+        <ProductRail key={r.key} title={r.title} href={r.href} products={r.products} fillShortRow />
       ))}
     </div>
   );
