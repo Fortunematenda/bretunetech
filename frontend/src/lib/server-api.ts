@@ -24,6 +24,9 @@ export class UpstreamError extends Error {
 }
 
 const API_TIMEOUT_MS = 10000;
+/** Brief retries cover deploy restarts so brand/catalogue SSR does not hard-fail on ECONNREFUSED. */
+const API_CONNECT_RETRIES = 3;
+const API_RETRY_DELAY_MS = 400;
 
 export function buildQuery(params: Record<string, string | undefined | null>): string {
   const qs = new URLSearchParams();
@@ -38,18 +41,36 @@ export function buildQuery(params: Record<string, string | undefined | null>): s
 
 type FetchInit = RequestInit & { next?: { revalidate?: number | false; tags?: string[] } };
 
+function isTransientConnectError(err: unknown): boolean {
+  const msg = err instanceof Error ? `${err.message} ${(err as Error & { cause?: unknown }).cause ?? ''}` : String(err);
+  return /ECONNREFUSED|ECONNRESET|ETIMEDOUT|fetch failed|AbortError|timed out/i.test(msg);
+}
+
+async function sleep(ms: number) {
+  await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function request(path: string, init: FetchInit = {}): Promise<Response> {
   const { next, ...rest } = init;
-  try {
-    return await fetch(`${getServerApiUrl()}${path}`, {
-      ...(next ? { next } : { cache: 'no-store' as const }),
-      signal: AbortSignal.timeout(API_TIMEOUT_MS),
-      ...rest,
-    });
-  } catch (err) {
-    unstable_rethrow(err);
-    throw new UpstreamError(`Catalogue API unreachable for ${path}: ${(err as Error).message}`);
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= API_CONNECT_RETRIES; attempt++) {
+    try {
+      return await fetch(`${getServerApiUrl()}${path}`, {
+        ...(next ? { next } : { cache: 'no-store' as const }),
+        signal: AbortSignal.timeout(API_TIMEOUT_MS),
+        ...rest,
+      });
+    } catch (err) {
+      unstable_rethrow(err);
+      lastErr = err;
+      if (attempt < API_CONNECT_RETRIES && isTransientConnectError(err)) {
+        await sleep(API_RETRY_DELAY_MS * attempt);
+        continue;
+      }
+      throw new UpstreamError(`Catalogue API unreachable for ${path}: ${(err as Error).message}`);
+    }
   }
+  throw new UpstreamError(`Catalogue API unreachable for ${path}: ${(lastErr as Error)?.message || 'unknown error'}`);
 }
 
 async function requestJson<T>(path: string, init?: FetchInit): Promise<T> {
