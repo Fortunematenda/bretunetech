@@ -8,3 +8,4 @@ node_modules
 /reports
 scripts/.newsletter-test-db-url
 scripts/.migrate-check-url
+backups/

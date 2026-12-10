@@ -188,6 +188,15 @@ export function autoMapCategory(input: string): string {
 /**
  * Calculate selling price from cost + markup.
  */
+/**
+ * Extra percentage added on top of every calculated retail price (after markup).
+ * Set RETAIL_UPLIFT_PERCENT in .env to change it; 0 turns it off.
+ */
+export function retailUpliftPercent(): number {
+  const raw = Number(process.env.RETAIL_UPLIFT_PERCENT ?? '5');
+  return Number.isFinite(raw) && raw >= 0 && raw <= 100 ? raw : 5;
+}
+
 export function calculateSellingPrice(costPrice: number, markupPercentage: number): number {
-  return Math.round(costPrice * (1 + markupPercentage / 100));
+  return Math.round(costPrice * (1 + markupPercentage / 100) * (1 + retailUpliftPercent() / 100));
 }
