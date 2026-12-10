@@ -181,11 +181,11 @@ export default function AdminPriceAdjustPage() {
                 step={0.1}
                 value={percentInput}
                 onChange={(e) => setPercentInput(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 pr-8 text-sm"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 pr-8 text-sm font-semibold text-gray-900 placeholder:text-gray-400 [color-scheme:light]"
               />
-              <Percent className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+              <Percent className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500" />
             </div>
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-gray-700">
               {signedPercent == null
                 ? 'Enter a value'
                 : `${direction === 'increase' ? '+' : '−'}${Math.abs(signedPercent)}% on selling & was prices`}
