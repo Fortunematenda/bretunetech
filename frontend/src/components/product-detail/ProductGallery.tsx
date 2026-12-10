@@ -35,6 +35,20 @@ export default function ProductGallery({
   const touchStartX = useRef<number | null>(null);
   const [zoomed, setZoomed] = useState(false);
   const [slideDir, setSlideDir] = useState(0);
+  // Natural pixel size per image URL. Small supplier thumbnails (e.g. from price-list imports) are
+  // capped at 2x their real size so they stay crisp instead of being stretched into a blur.
+  const [naturalSize, setNaturalSize] = useState<Record<string, { w: number; h: number }>>({});
+  const rememberSize = (url: string | undefined, img: HTMLImageElement) => {
+    if (!url || !img.naturalWidth) return;
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    setNaturalSize((prev) => (prev[url]?.w === w && prev[url]?.h === h ? prev : { ...prev, [url]: { w, h } }));
+  };
+  const smallImageStyle = (url: string | undefined) => {
+    const size = url ? naturalSize[url] : undefined;
+    if (!size || Math.max(size.w, size.h) >= 400) return undefined;
+    return { maxWidth: size.w * 2, maxHeight: size.h * 2 };
+  };
 
   const images = product.images || [];
   const hasImages = images.length > 0 && images[0]?.url;
@@ -150,6 +164,8 @@ export default function ProductGallery({
                 height={600}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="max-h-full max-w-full object-contain"
+                style={smallImageStyle(selectedUrl)}
+                onLoad={(e) => rememberSize(selectedUrl, e.currentTarget)}
                 priority
                 unoptimized
               />
@@ -300,6 +316,8 @@ export default function ProductGallery({
                     height={1200}
                     draggable={false}
                     className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg select-none"
+                    style={smallImageStyle(images[lightboxIndex]?.url)}
+                    onLoad={(e) => rememberSize(images[lightboxIndex]?.url, e.currentTarget)}
                   />
                 </motion.div>
               </motion.div>
