@@ -22,13 +22,35 @@ const PINNED_HOME_RAILS = [
   { slug: 'wireless-solutions', name: 'Wireless Solutions' },
 ] as const;
 const NETWORKING_RAIL_LIMIT = 18;
-const NETWORKING_POOL = 60;
+const NETWORKING_POOL = 80;
 /** Cheap connector SKUs that dominated the networking rail after the category move. */
 const NETWORKING_ACCESSORY_RE =
   /\b(rj45|modular\s*plug|boots?(?:\s+for|\s+rj45)?|cable\s*boot|midcoupler|keystone|faceplate|blanking\s*plate)\b/i;
 
 function rvKey(userId?: string) {
   return `recentlyViewed_${userId ?? 'guest'}`;
+}
+
+type RailProduct = ProductCardProduct & {
+  brand?: { slug?: string; name?: string };
+  stockStatus?: string;
+};
+
+function hasProductImage(p: RailProduct): boolean {
+  return Boolean(p.images?.some((img) => typeof img?.url === 'string' && img.url.trim().length > 0));
+}
+
+function isInStockForRail(p: RailProduct): boolean {
+  if (p.stockStatus === 'out_of_stock') return false;
+  if (typeof p.stockQuantity === 'number' && p.stockQuantity <= 0 && p.stockStatus !== 'low_stock') {
+    return false;
+  }
+  return true;
+}
+
+/** Homepage rails: only sellable cards with a real photo. */
+function filterRailReady(products: ProductCardProduct[]): ProductCardProduct[] {
+  return products.filter((p) => hasProductImage(p as RailProduct) && isInStockForRail(p as RailProduct));
 }
 
 function shuffleInPlace<T>(items: T[]): T[] {
@@ -41,11 +63,12 @@ function shuffleInPlace<T>(items: T[]): T[] {
 
 /** Mix brands and de-prioritise RJ45 plugs/boots so the rail looks like a real catalogue. */
 function diversifyNetworkingRail(products: ProductCardProduct[], limit: number): ProductCardProduct[] {
-  if (products.length <= limit) return shuffleInPlace([...products]);
+  const ready = filterRailReady(products);
+  if (ready.length <= limit) return shuffleInPlace([...ready]);
 
   const heroes: ProductCardProduct[] = [];
   const accessories: ProductCardProduct[] = [];
-  for (const p of products) {
+  for (const p of ready) {
     if (NETWORKING_ACCESSORY_RE.test(p.name || '') || Number(p.sellingPrice || 0) < 50) {
       accessories.push(p);
     } else {
@@ -55,7 +78,7 @@ function diversifyNetworkingRail(products: ProductCardProduct[], limit: number):
 
   const byBrand = new Map<string, ProductCardProduct[]>();
   for (const p of shuffleInPlace(heroes.length >= Math.min(limit, 8) ? heroes : [...heroes, ...accessories])) {
-    const brand = (p as ProductCardProduct & { brand?: { slug?: string; name?: string } }).brand;
+    const brand = (p as RailProduct).brand;
     const key = String(brand?.slug || brand?.name || 'other').toLowerCase();
     const bucket = byBrand.get(key) || [];
     bucket.push(p);
@@ -122,15 +145,16 @@ async function listCategory(
   opts?: { diversify?: boolean },
 ): Promise<ProductCardProduct[]> {
   try {
-    const fetchLimit = opts?.diversify ? Math.max(limit, NETWORKING_POOL) : limit;
+    const fetchLimit = opts?.diversify ? Math.max(limit * 4, NETWORKING_POOL) : Math.max(limit * 3, 24);
     const data = await productsApi.list({
       category: slug,
       limit: String(fetchLimit),
+      inStock: 'true',
       // Prefer higher-value gear in the pool before we randomise/mix brands.
       ...(opts?.diversify ? { sort: 'price_desc' } : {}),
     });
-    const products = (data.products || []) as ProductCardProduct[];
-    return opts?.diversify ? diversifyNetworkingRail(products, limit) : products;
+    const products = filterRailReady((data.products || []) as ProductCardProduct[]);
+    return opts?.diversify ? diversifyNetworkingRail(products, limit) : products.slice(0, limit);
   } catch {
     return [];
   }
@@ -165,9 +189,8 @@ export default function HomeRails({ categories, featured, middle, after }: Props
       .list({ featured: 'true', limit: '20' })
       .then((data) => {
         if (cancelled) return;
-        const list = (data.products || []) as any[];
-        const rank = (p: any) => (p.stockStatus === 'out_of_stock' ? 2 : p.stockStatus === 'low_stock' ? 1 : 0);
-        setLiveFeatured([...list].sort((a, b) => rank(a) - rank(b)).slice(0, 10) as ProductCardProduct[]);
+        const list = filterRailReady((data.products || []) as ProductCardProduct[]);
+        setLiveFeatured(list.slice(0, 10));
       })
       .catch(() => {});
     return () => {
