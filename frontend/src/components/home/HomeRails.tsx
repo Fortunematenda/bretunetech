@@ -10,7 +10,8 @@ type Category = { id: string; name: string; slug: string; _count?: { products?: 
 type Rail = { key: string; title: string; href: string; products: ProductCardProduct[] };
 
 const JUNK_RE = /:|^general$|^material|^brand name/i;
-const MIN_PRODUCTS = 4;
+// A row needs at least a full line (6 on desktop) or it looks half empty.
+const MIN_PRODUCTS = 6;
 
 function rvKey(userId?: string) {
   return `recentlyViewed_${userId ?? 'guest'}`;

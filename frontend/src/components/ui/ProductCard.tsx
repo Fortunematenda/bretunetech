@@ -137,7 +137,7 @@ export default function ProductCard({ product, returnUrl }: ProductCardProps) {
     product.stockQuantity ?? 0,
     (product.stockCpt ?? 0) + (product.stockJhb ?? 0) + (product.stockDbn ?? 0)
   );
-  const fewLeft = unitsLeft > 0 && unitsLeft <= 5;
+  const fewLeft = unitsLeft > 0 && unitsLeft <= 3;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
