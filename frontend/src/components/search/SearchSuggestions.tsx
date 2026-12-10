@@ -186,7 +186,8 @@ export default function SearchSuggestions({ query, loading, results, total, vari
 
   const categories = topFacets(results, 'category', 4);
   const brands = topFacets(results, 'brand', 4);
-  const products = results.slice(0, mobile ? 8 : 6);
+  // Show every suggestion the API returned; the panel scrolls when the list is long.
+  const products = results;
   const count = total ?? results.length;
 
   const facetLink = (href: string, f: Facet, icon: React.ReactNode) => (
@@ -239,11 +240,17 @@ export default function SearchSuggestions({ query, loading, results, total, vari
   );
 
   const productList = (
-    <div>
+    <div className="flex min-h-0 flex-1 flex-col">
       {!mobile && (
-        <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500">Products</p>
+        <p className="mb-1 shrink-0 px-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500">Products</p>
       )}
-      <div className={mobile ? 'overflow-hidden rounded-xl border border-gray-200 bg-white' : ''}>
+      <div
+        className={
+          mobile
+            ? 'overflow-hidden rounded-xl border border-gray-200 bg-white'
+            : 'min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]'
+        }
+      >
         {products.map((product) => {
           const name = product.displayName || product.name;
           const img = product.images?.[0]?.url;
@@ -301,12 +308,14 @@ export default function SearchSuggestions({ query, loading, results, total, vari
   }
 
   return (
-    <div>
-      <div className="flex">
-        {facets && <div className="w-56 shrink-0 border-r border-gray-100 p-3">{facets}</div>}
-        <div className="min-w-0 flex-1 p-2">{productList}</div>
+    <div className="flex max-h-[min(70vh,560px)] flex-col">
+      <div className="flex min-h-0 flex-1">
+        {facets && (
+          <div className="w-56 shrink-0 overflow-y-auto border-r border-gray-100 p-3">{facets}</div>
+        )}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2">{productList}</div>
       </div>
-      {seeAll}
+      <div className="shrink-0 bg-white">{seeAll}</div>
     </div>
   );
 }

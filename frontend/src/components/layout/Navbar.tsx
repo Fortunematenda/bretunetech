@@ -170,7 +170,7 @@ export default function Navbar() {
 
     const timer = setTimeout(async () => {
       try {
-        const data = await productsApi.list({ search: query, limit: '12' });
+        const data = await productsApi.list({ search: query, limit: '24' });
         if (cancelled) return;
         setSearchResults(((data as any).products || []) as any[]);
         setSearchTotal(Number((data as any).pagination?.total ?? NaN) || null);
@@ -314,7 +314,7 @@ export default function Navbar() {
 
             {/* Search Dropdown */}
             {showSearchDropdown && (
-              <div className="absolute top-full left-0 mt-1 w-full max-w-[880px] bg-white border border-gray-200 rounded-lg shadow-xl z-[1000] max-h-[70vh] overflow-y-auto">
+              <div className="absolute top-full left-0 z-[1000] mt-1 w-full max-w-[880px] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl">
                 <SearchSuggestions
                   variant="desktop"
                   query={searchQuery}
