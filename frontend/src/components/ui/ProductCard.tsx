@@ -133,6 +133,12 @@ export default function ProductCard({ product, returnUrl }: ProductCardProps) {
     (product.stockJhb ?? 0) > 0 ||
     (product.stockDbn ?? 0) > 0;
 
+  const unitsLeft = Math.max(
+    product.stockQuantity ?? 0,
+    (product.stockCpt ?? 0) + (product.stockJhb ?? 0) + (product.stockDbn ?? 0)
+  );
+  const fewLeft = unitsLeft > 0 && unitsLeft <= 5;
+
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -269,6 +275,9 @@ export default function ProductCard({ product, returnUrl }: ProductCardProps) {
             <p className="text-[11px] text-gray-400 line-through md:text-xs">
               {formatPrice(product.originalPrice)}
             </p>
+          ) : null}
+          {fewLeft ? (
+            <p className="mt-0.5 text-[11px] font-semibold text-red-600 md:text-xs">Only {unitsLeft} left</p>
           ) : null}
         </div>
 

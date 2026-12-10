@@ -136,6 +136,7 @@ export default function ProductDetailClient({ initialProduct }: { initialProduct
         image: data.images[0]?.url || '',
         originalPrice: (data as any).originalPrice,
         shippingDays: (data as any).shippingDays || 3,
+        categorySlug: (data as any).category?.slug || undefined,
       };
       const filtered = recentlyViewed.filter((p: any) => p.id !== data.id);
       filtered.unshift(productEntry);

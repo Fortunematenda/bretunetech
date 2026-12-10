@@ -24,9 +24,9 @@ interface EnhancedProductCardProps {
   product: FeaturedProductLike;
 }
 
-function toProductCardProduct(product: FeaturedProductLike): ProductCardProduct {
+export function toProductCardProduct(product: FeaturedProductLike): ProductCardProduct {
   const stockQuantity =
-    product.stock === 'out' ? 0 : product.stock === 'low' ? 3 : 20;
+    product.stock === 'out' ? 0 : 20;
 
   return {
     id: product.id,

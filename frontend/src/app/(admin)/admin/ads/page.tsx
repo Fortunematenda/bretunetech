@@ -557,7 +557,7 @@ export default function AdminAdsPage() {
       badge: ad.badge || '',
       backgroundColor: ad.backgroundColor,
       type: ad.type,
-      position: ad.type === 'side-left' ? 'left' : ad.type === 'side-right' ? 'right' : 'left',
+      position: ad.type === 'home-banner' || ad.type === 'home-tile' ? ad.type : ad.type === 'side-left' ? 'left' : ad.type === 'side-right' ? 'right' : 'left',
       cta: ad.cta || '',
       href: ad.href || '',
       price: ad.price || '',
@@ -653,7 +653,10 @@ export default function AdminAdsPage() {
       };
 
       // Combine type and position into the format expected by backend
-      payload.type = form.position === 'left' ? 'side-left' : 'side-right';
+      payload.type =
+        form.position === 'home-banner' || form.position === 'home-tile'
+          ? form.position
+          : form.position === 'left' ? 'side-left' : 'side-right';
 
       // Always send heroSlides and extras so deletions are persisted
       payload.heroSlides = heroSlidesArray;
@@ -791,6 +794,8 @@ export default function AdminAdsPage() {
                   >
                     <option value="left">Left Sidebar</option>
                     <option value="right">Right Sidebar</option>
+                    <option value="home-banner">Home page banner (wide image, 1600×400)</option>
+                    <option value="home-tile">Home page promo tile (4 in a row)</option>
                   </select>
                 </div>
               </div>

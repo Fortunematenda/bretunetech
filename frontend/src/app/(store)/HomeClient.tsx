@@ -5,15 +5,13 @@ import Link from 'next/link';
 import BrandLogos from '@/components/ads/BrandLogos';
 import PremiumHero from '@/components/sections/PremiumHero';
 import DailyDeals from '@/components/sections/DailyDeals';
-import RecentlyViewed from '@/components/sections/RecentlyViewed';
-import EnhancedProductCard from '@/components/ui/EnhancedProductCard';
+import { toProductCardProduct } from '@/components/ui/EnhancedProductCard';
+import HomePromoBanner from '@/components/home/HomePromoBanner';
+import HomeRails from '@/components/home/HomeRails';
+import PromoTiles from '@/components/home/PromoTiles';
 import MobileHomePage from '@/components/sections/MobileHomePage';
 import ShopBySolution from '@/components/sections/ShopBySolution';
-import CategoryProductSection from '@/components/sections/CategoryProductSection';
 import InstallationServicesCTA from '@/components/sections/InstallationServicesCTA';
-import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
-import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 
 const categoryIcons: Record<string, string> = {
   'computers-laptops': '💻', 'laptops': '💻', 'desktop-pcs': '🖥️', 'mini-pcs': '🖥️', 'all-in-one-pcs': '🖥️',
@@ -60,8 +58,6 @@ interface Props {
 }
 
 export default function HomeClient({ categories, brands, featuredProducts, heroSettings = null }: Props) {
-  const productsRef = useScrollAnimation();
-
   return (
     <div className="min-h-screen">
       {/* ── Mobile Layout ── */}
@@ -77,56 +73,16 @@ export default function HomeClient({ categories, brands, featuredProducts, heroS
           </div>
         </div>
 
-        <PremiumHero initialSettings={heroSettings} />
+        <HomePromoBanner fallback={<PremiumHero initialSettings={heroSettings} />} />
 
-        <RecentlyViewed />
-
-        <section className="pt-10 pb-8 px-2 sm:px-4 md:px-6 lg:px-8 bg-white" ref={productsRef as React.RefObject<HTMLElement>}>
-          <div className="w-full">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900">Featured Products</h2>
-                <p className="text-sm text-gray-500 mt-1">Popular technology products selected for homes and businesses</p>
-              </div>
-            </div>
-            {featuredProducts.length === 0 ? (
-              <div className="text-center py-12 text-gray-500">No featured products available</div>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                {featuredProducts.map((product) => (
-                  <div key={product.id} className="h-full">
-                    <EnhancedProductCard product={product} />
-                  </div>
-                ))}
-              </div>
-            )}
-            <div className="mt-6 text-center">
-              <Button asChild className="h-11 rounded-xl px-6 text-sm font-semibold">
-                <Link href="/products">
-                  View All Products <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </section>
-
-        <div className="lg:hidden bg-white border-b border-gray-200 px-4 py-3 overflow-x-auto scrollbar-hide">
-          <div className="flex items-center gap-2 min-w-max">
-            {categories.map((cat) => (
-              <Link key={cat.slug} href={`/products/category/${cat.slug}`}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-50 border border-gray-200 rounded-full hover:bg-blue-50 hover:text-[#003d7a] hover:border-blue-200 transition-colors whitespace-nowrap">
-                <span>{getCategoryIcon(cat.slug, cat.name)}</span>
-                {cat.name}
-              </Link>
-            ))}
-            <Link href="/products" className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#003d7a] bg-blue-50 border border-blue-200 rounded-full whitespace-nowrap">
-              All Products →
-            </Link>
-          </div>
-        </div>
+        <HomeRails
+          categories={categories as any}
+          featured={featuredProducts.map(toProductCardProduct)}
+          middle={<PromoTiles />}
+          after={<DailyDeals />}
+        />
 
         <ShopBySolution />
-        <DailyDeals />
         <InstallationServicesCTA />
       </div>
     </div>
