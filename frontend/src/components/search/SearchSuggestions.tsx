@@ -7,26 +7,57 @@ import { formatPrice } from '@/lib/utils';
 
 export const POPULAR_SEARCHES = ['Wi-Fi router', 'Access point', 'CCTV camera', 'UPS', 'Network switch', 'Cat6 cable'];
 const RECENT_KEY = 'recentSearches';
-const MAX_RECENT = 6;
+/** Keep only the newest terms; older ones fall off when a new search is saved. */
+const MAX_RECENT = 5;
+const MAX_TERM_LEN = 48;
+
+function normalizeRecentTerm(term: string) {
+  return term.trim().replace(/\s+/g, ' ').slice(0, MAX_TERM_LEN);
+}
 
 export function readRecentSearches(): string[] {
   if (typeof window === 'undefined') return [];
   try {
-    const parsed = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
-    return Array.isArray(parsed) ? parsed.filter((v) => typeof v === 'string').slice(0, MAX_RECENT) : [];
+    const rawStored = localStorage.getItem(RECENT_KEY) || '[]';
+    const parsed = JSON.parse(rawStored);
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<string>();
+    const next: string[] = [];
+    for (const raw of parsed) {
+      if (typeof raw !== 'string') continue;
+      const term = normalizeRecentTerm(raw);
+      if (!term) continue;
+      const key = term.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      next.push(term);
+      if (next.length >= MAX_RECENT) break;
+    }
+    // Persist pruned/normalized list so old long terms don't stick around.
+    const normalized = JSON.stringify(next);
+    if (normalized !== rawStored) {
+      try {
+        localStorage.setItem(RECENT_KEY, normalized);
+      } catch {
+        /* ignore */
+      }
+    }
+    return next;
   } catch {
     return [];
   }
 }
 
-export function saveRecentSearch(term: string) {
-  const q = term.trim();
-  if (!q || typeof window === 'undefined') return;
+/** Prepend the newest term and drop anything past MAX_RECENT. Returns the updated list. */
+export function saveRecentSearch(term: string): string[] {
+  const q = normalizeRecentTerm(term);
+  if (!q || typeof window === 'undefined') return readRecentSearches();
   try {
     const next = [q, ...readRecentSearches().filter((v) => v.toLowerCase() !== q.toLowerCase())].slice(0, MAX_RECENT);
     localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    return next;
   } catch {
-    /* storage full or blocked: ignore */
+    return readRecentSearches();
   }
 }
 
@@ -102,8 +133,18 @@ export default function SearchSuggestions({ query, loading, results, total, vari
   const mobile = variant === 'mobile';
   const [recent, setRecent] = React.useState<string[]>(() => readRecentSearches());
 
+  // Re-read whenever the empty/short-query chips panel is shown so newest is always first.
+  React.useEffect(() => {
+    if (q.length < 3) setRecent(readRecentSearches());
+  }, [q]);
+
+  const pickTerm = (term: string) => {
+    setRecent(saveRecentSearch(term));
+    onPickTerm(term);
+  };
+
   const chip =
-    'inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 hover:border-[#003d7a] hover:text-[#003d7a] transition-colors';
+    'inline-flex max-w-full items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 hover:border-[#003d7a] hover:text-[#003d7a] transition-colors';
 
   const chipsBlock = (
     <div className="space-y-4">
@@ -121,9 +162,15 @@ export default function SearchSuggestions({ query, loading, results, total, vari
           </div>
           <div className="flex flex-wrap gap-2">
             {recent.map((term) => (
-              <button key={term} type="button" onClick={() => onPickTerm(term)} className={chip}>
-                <Clock className="h-3 w-3 text-gray-400" />
-                {term}
+              <button
+                key={term}
+                type="button"
+                onClick={() => pickTerm(term)}
+                title={term}
+                className={chip}
+              >
+                <Clock className="h-3 w-3 shrink-0 text-gray-400" />
+                <span className="truncate">{term}</span>
               </button>
             ))}
           </div>
@@ -133,8 +180,8 @@ export default function SearchSuggestions({ query, loading, results, total, vari
         <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500">Popular searches</p>
         <div className="flex flex-wrap gap-2">
           {POPULAR_SEARCHES.map((term) => (
-            <button key={term} type="button" onClick={() => onPickTerm(term)} className={chip}>
-              <TrendingUp className="h-3 w-3 text-gray-400" />
+            <button key={term} type="button" onClick={() => pickTerm(term)} className={chip}>
+              <TrendingUp className="h-3 w-3 shrink-0 text-gray-400" />
               {term}
             </button>
           ))}

@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
-import { ShoppingCart, Menu, X, User, Search, Heart, ChevronDown, LogOut, Package, Settings, Loader2, Bell, Phone, FileText } from 'lucide-react';
+import { ShoppingCart, Menu, X, User, Search, Heart, ChevronDown, LogOut, Package, Settings, Loader2, Bell, Phone } from 'lucide-react';
 import { TrackedPhoneLink } from '@/components/analytics/TrackedLinks';
 import MobileSidebar from '@/components/layout/MobileSidebar';
 import NavDrawer from '@/components/layout/NavDrawer';
@@ -329,26 +329,8 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Account + Cart */}
+          {/* Account + Cart (phone + quote live on announcement ribbon) */}
           <div className="hidden md:flex items-center gap-5 shrink-0 overflow-visible">
-            {/* Lead capture: phone + quote always visible on desktop */}
-            <TrackedPhoneLink
-              location="header_desktop"
-              href={`tel:${brand.phone.replace(/\s/g, '')}`}
-              className="flex items-center gap-1.5 text-sm font-semibold text-gray-700 hover:text-[#003d7a] whitespace-nowrap"
-              aria-label={`Call ${brand.name} on ${brand.phone}`}
-              title={brand.phone}
-            >
-              <Phone className="w-5 h-5" aria-hidden="true" />
-              <span className="hidden 2xl:inline">{brand.phone}</span>
-            </TrackedPhoneLink>
-            <Link
-              href="/quote"
-              className="flex items-center gap-1.5 rounded-md bg-orange-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange-600 whitespace-nowrap"
-            >
-              <FileText className="w-4 h-4" aria-hidden="true" />
-              Get a Quote
-            </Link>
             {user ? (
               <div className="relative overflow-visible" ref={profileRef}>
                 <button
