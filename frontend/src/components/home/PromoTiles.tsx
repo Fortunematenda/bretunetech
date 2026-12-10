@@ -34,51 +34,52 @@ export default function PromoTiles() {
     };
   }, []);
 
-  const useAdmin = tiles && tiles.length > 0;
+  // Admin tiles come first; built-in tiles fill any remaining slots so the row is always 4.
+  const adminTiles = tiles ?? [];
+  const fillers = DEFAULT_TILES.slice(0, Math.max(0, 4 - adminTiles.length));
 
   return (
     <section className="bg-white px-4 py-5 sm:px-6 lg:px-8">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 lg:grid-cols-4">
-        {useAdmin
-          ? tiles!.map((t) => (
-              <Link
-                key={t.id}
-                href={t.href}
-                className="group relative block aspect-[4/5] overflow-hidden rounded-xl border border-gray-200"
-                style={!t.imageUrl ? { backgroundColor: t.backgroundColor || '#003d7a' } : undefined}
-              >
-                {t.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={t.imageUrl} alt={t.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
-                ) : (
-                  <div className="flex h-full flex-col justify-end p-5 text-white">
-                    <p className="text-lg font-bold">{t.title}</p>
-                    {t.subtitle && <p className="mt-1 text-sm text-white/85">{t.subtitle}</p>}
-                    {t.cta && <span className="mt-3 inline-flex w-fit rounded-full bg-white px-3 py-1.5 text-xs font-bold text-gray-900">{t.cta}</span>}
-                  </div>
-                )}
-              </Link>
-            ))
-          : DEFAULT_TILES.map(({ id, title, subtitle, cta, href, Icon, bg }) => (
-              <Link
-                key={id}
-                href={href}
-                className={`group relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br ${bg} p-5 text-white lg:aspect-[4/5]`}
-              >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15">
-                  <Icon className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <Icon className="pointer-events-none absolute -right-6 -bottom-6 h-36 w-36 text-white/10" aria-hidden="true" />
-                <div className="relative">
-                  <p className="text-lg font-bold leading-tight">{title}</p>
-                  <p className="mt-1 text-sm text-white/85">{subtitle}</p>
-                  <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-gray-900">
-                    {cta}
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </span>
-                </div>
-              </Link>
-            ))}
+        {adminTiles.map((t) => (
+          <Link
+            key={t.id}
+            href={t.href}
+            className="group relative block aspect-[4/5] overflow-hidden rounded-xl border border-gray-200"
+            style={!t.imageUrl ? { backgroundColor: t.backgroundColor || '#003d7a' } : undefined}
+          >
+            {t.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={t.imageUrl} alt={t.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+            ) : (
+              <div className="flex h-full flex-col justify-end p-5 text-white">
+                <p className="text-lg font-bold">{t.title}</p>
+                {t.subtitle && <p className="mt-1 text-sm text-white/85">{t.subtitle}</p>}
+                {t.cta && <span className="mt-3 inline-flex w-fit rounded-full bg-white px-3 py-1.5 text-xs font-bold text-gray-900">{t.cta}</span>}
+              </div>
+            )}
+          </Link>
+        ))}
+        {fillers.map(({ id, title, subtitle, cta, href, Icon, bg }) => (
+          <Link
+            key={id}
+            href={href}
+            className={`group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br ${bg} p-5 text-white`}
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15">
+              <Icon className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <Icon className="pointer-events-none absolute -right-6 -bottom-6 h-36 w-36 text-white/10" aria-hidden="true" />
+            <div className="relative">
+              <p className="text-lg font-bold leading-tight">{title}</p>
+              <p className="mt-1 text-sm text-white/85">{subtitle}</p>
+              <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-gray-900">
+                {cta}
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </div>
+          </Link>
+        ))}
       </div>
     </section>
   );
