@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth-store';
 import {
+  readRecentlyViewed,
   recentlyViewedKey,
   resolveLiveRecentlyViewed,
   type StoredRecentProduct,
@@ -18,6 +19,8 @@ const RecentlyViewed = () => {
 
   useEffect(() => {
     let cancelled = false;
+    // Instant paint from localStorage, then prune dead/draft slugs without blocking.
+    setProducts(readRecentlyViewed(user?.id).slice(0, 10));
     resolveLiveRecentlyViewed(user?.id).then(({ stored }) => {
       if (!cancelled) setProducts(stored.slice(0, 10));
     });

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import ProductRail from '@/components/home/ProductRail';
 import type { ProductCardProduct } from '@/components/ui/ProductCard';
 import { productsApi } from '@/lib/api';
-import { resolveLiveRecentlyViewed } from '@/lib/recently-viewed';
+import { readRecentlyViewed, resolveLiveRecentlyViewed } from '@/lib/recently-viewed';
 import { useAuthStore } from '@/store/auth-store';
 
 type Category = { id: string; name: string; slug: string; _count?: { products?: number } };
@@ -32,8 +32,8 @@ const RAIL_ALIAS_SLUGS = new Set([
   'wifi-extenders',
   'networking',
 ]);
-const NETWORKING_RAIL_LIMIT = 18;
-const NETWORKING_POOL = 80;
+const NETWORKING_RAIL_LIMIT = 12;
+const NETWORKING_POOL = 36;
 /** Cheap connector SKUs that dominated the networking rail after the category move. */
 const NETWORKING_ACCESSORY_RE =
   /\b(rj45|modular\s*plug|boots?(?:\s+for|\s+rj45)?|cable\s*boot|midcoupler|keystone|faceplate|blanking\s*plate)\b/i;
@@ -149,17 +149,28 @@ async function listCategory(
   }
 }
 
-/** Build a full Wireless row: category + antennas + outdoor gear from networking. */
-async function listWirelessRail(limit: number, excludeIds: Set<string>): Promise<ProductCardProduct[]> {
-  const [wireless, antennas, networkingPool] = await Promise.all([
-    listCategory('wireless-solutions', limit, { diversify: true, excludeIds }),
-    listCategory('antennas', limit, { diversify: true, excludeIds }),
-    productsApi
-      .list({ category: 'internet-networking', limit: String(NETWORKING_POOL), inStock: 'true', sort: 'price_desc' })
-      .then((data) => filterRailReady((data.products || []) as ProductCardProduct[]))
-      .catch(() => [] as ProductCardProduct[]),
-  ]);
+async function fetchCategoryPool(slug: string, limit = NETWORKING_POOL): Promise<ProductCardProduct[]> {
+  try {
+    const data = await productsApi.list({
+      category: slug,
+      limit: String(limit),
+      inStock: 'true',
+      sort: 'price_desc',
+    });
+    return filterRailReady((data.products || []) as ProductCardProduct[]);
+  } catch {
+    return [];
+  }
+}
 
+/** Build Wireless from already-fetched pools (no extra networking round-trip). */
+function buildWirelessRail(
+  wireless: ProductCardProduct[],
+  antennas: ProductCardProduct[],
+  networkingPool: ProductCardProduct[],
+  excludeIds: Set<string>,
+  limit: number,
+): ProductCardProduct[] {
   const outdoor = networkingPool.filter(
     (p) => !excludeIds.has(p.id) && WIRELESS_GEAR_RE.test(p.name || ''),
   );
@@ -242,9 +253,17 @@ export default function HomeRails({ categories, featured, middle, after }: Props
     }).slice(0, 4);
   }, [categories]);
 
-  // Recently viewed: drop drafts/deleted from localStorage so they stop 404'ing.
+  // Recently viewed: paint from localStorage first, prune drafts in the background.
   useEffect(() => {
     let cancelled = false;
+    const cached = readRecentlyViewed(user?.id);
+    if (cached.length > 0) {
+      const counts = new Map<string, number>();
+      for (const p of cached) {
+        if (p.categorySlug) counts.set(p.categorySlug, (counts.get(p.categorySlug) ?? 0) + 1);
+      }
+      setViewedCats([...counts.entries()].sort((a, b) => b[1] - a[1]).map(([s]) => s).slice(0, 2));
+    }
     resolveLiveRecentlyViewed(user?.id).then(({ live }) => {
       if (cancelled) return;
       setViewed(live as ProductCardProduct[]);
@@ -260,35 +279,42 @@ export default function HomeRails({ categories, featured, middle, after }: Props
     };
   }, [user?.id]);
 
-  // Build rails sequentially so the same SKU never appears in two Popular rows.
+  // Fetch Popular rails in parallel (one networking pool shared with Wireless).
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      const wantsNet = trendingCats.some((c) => c.slug === 'internet-networking');
+      const wantsWireless = trendingCats.some((c) => c.slug === 'wireless-solutions');
+      const otherCats = trendingCats.filter(
+        (c) => c.slug !== 'internet-networking' && c.slug !== 'wireless-solutions',
+      );
+
+      const [netPool, wirelessPool, antennasPool, ...otherPools] = await Promise.all([
+        wantsNet || wantsWireless ? fetchCategoryPool('internet-networking', NETWORKING_POOL) : Promise.resolve([]),
+        wantsWireless ? fetchCategoryPool('wireless-solutions', NETWORKING_POOL) : Promise.resolve([]),
+        wantsWireless ? fetchCategoryPool('antennas', 24) : Promise.resolve([]),
+        ...otherCats.map((c) => fetchCategoryPool(c.slug, NETWORKING_POOL)),
+      ]);
+
+      if (cancelled) return;
+
       const usedIds = new Set<string>();
       const rails: Rail[] = [];
 
       for (const c of trendingCats) {
-        if (cancelled) return;
-        const isNetworking = c.slug === 'internet-networking';
-        const isWireless = c.slug === 'wireless-solutions';
         let products: ProductCardProduct[] = [];
-
-        if (isWireless) {
-          products = await listWirelessRail(NETWORKING_RAIL_LIMIT, usedIds);
-        } else if (isNetworking) {
-          // Keep outdoor PtP gear for the Wireless row so Networking stays routers/switches/APs.
-          const pool = await listCategory(c.slug, NETWORKING_POOL, { diversify: false, excludeIds: usedIds });
-          const indoor = pool.filter((p) => !WIRELESS_GEAR_RE.test(p.name || ''));
-          products = diversifyNetworkingRail(indoor.length >= MIN_PRODUCTS ? indoor : pool, NETWORKING_RAIL_LIMIT);
+        if (c.slug === 'internet-networking') {
+          const indoor = netPool.filter((p) => !WIRELESS_GEAR_RE.test(p.name || ''));
+          products = diversifyNetworkingRail(indoor.length >= MIN_PRODUCTS ? indoor : netPool, NETWORKING_RAIL_LIMIT);
+        } else if (c.slug === 'wireless-solutions') {
+          products = buildWirelessRail(wirelessPool, antennasPool, netPool, usedIds, NETWORKING_RAIL_LIMIT);
         } else {
-          products = await listCategory(c.slug, NETWORKING_RAIL_LIMIT, {
-            diversify: true,
-            excludeIds: usedIds,
-          });
+          const idx = otherCats.findIndex((o) => o.slug === c.slug);
+          const pool = (otherPools[idx] || []).filter((p) => !usedIds.has(p.id));
+          products = diversifyNetworkingRail(pool, NETWORKING_RAIL_LIMIT);
         }
 
         products = products.filter((p) => !usedIds.has(p.id));
-        // Same layout as Popular in Networking: only full product rows, no sparse filler tiles.
         if (products.length < MIN_PRODUCTS) continue;
         for (const p of products) usedIds.add(p.id);
         rails.push({
