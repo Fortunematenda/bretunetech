@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2, MapPin, X } from 'lucide-react';
 import { loadGoogleMaps } from '@/components/AddressAutocomplete';
@@ -19,6 +19,16 @@ interface Props {
   placeholder?: string;
   className?: string;
   maxLength?: number;
+}
+
+function placeDropdown(input: HTMLInputElement) {
+  const rect = input.getBoundingClientRect();
+  // position:fixed → use viewport coords only (do NOT add scrollY/scrollX)
+  return {
+    top: rect.bottom + 4,
+    left: rect.left,
+    width: rect.width,
+  };
 }
 
 /**
@@ -42,6 +52,11 @@ export default function AreaAutocomplete({
   const serviceRef = useRef<any>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  const syncDropdownPosition = useCallback(() => {
+    if (!inputRef.current) return;
+    setDropdown(placeDropdown(inputRef.current));
+  }, []);
+
   useEffect(() => {
     let mounted = true;
     loadGoogleMaps()
@@ -59,6 +74,17 @@ export default function AreaAutocomplete({
   }, []);
 
   useEffect(() => {
+    if (!open) return;
+    const onScrollOrResize = () => syncDropdownPosition();
+    window.addEventListener('scroll', onScrollOrResize, true);
+    window.addEventListener('resize', onScrollOrResize);
+    return () => {
+      window.removeEventListener('scroll', onScrollOrResize, true);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, [open, syncDropdownPosition]);
+
+  useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     const q = value.trim();
@@ -71,33 +97,42 @@ export default function AreaAutocomplete({
 
     setLoading(true);
     debounceRef.current = setTimeout(() => {
+      const applyPredictions = (predictions: Prediction[] | null, status: string) => {
+        setLoading(false);
+        const ok = status === window.google.maps.places.PlacesServiceStatus.OK && predictions?.length;
+        if (ok) {
+          setSuggestions(predictions!);
+          if (inputRef.current) {
+            setDropdown(placeDropdown(inputRef.current));
+            setOpen(true);
+          }
+          return true;
+        }
+        setSuggestions([]);
+        setOpen(false);
+        return false;
+      };
+
+      // Prefer areas/cities; if Google returns nothing (common for short suburb prefixes),
+      // retry without a type filter so suburbs like “Kommetjie” still appear.
       serviceRef.current.getPlacePredictions(
         {
           input: q,
           componentRestrictions: { country: 'za' },
-          // Regions = cities, suburbs, admin areas — right for “Which area?”
           types: ['(regions)'],
         },
         (predictions: Prediction[] | null, status: string) => {
-          setLoading(false);
-          if (status === window.google.maps.places.PlacesServiceStatus.OK && predictions?.length) {
-            setSuggestions(predictions);
-            if (inputRef.current) {
-              const rect = inputRef.current.getBoundingClientRect();
-              setDropdown({
-                top: rect.bottom + window.scrollY + 4,
-                left: rect.left + window.scrollX,
-                width: rect.width,
-              });
-              setOpen(true);
-            }
-          } else {
-            setSuggestions([]);
-            setOpen(false);
-          }
+          if (applyPredictions(predictions, status)) return;
+          serviceRef.current.getPlacePredictions(
+            {
+              input: q,
+              componentRestrictions: { country: 'za' },
+            },
+            applyPredictions,
+          );
         },
       );
-    }, 250);
+    }, 200);
 
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -121,7 +156,6 @@ export default function AreaAutocomplete({
   const pick = (prediction: Prediction) => {
     const main = prediction.structured_formatting?.main_text?.trim();
     const secondary = prediction.structured_formatting?.secondary_text?.trim();
-    // Prefer “Suburb, City” over the full ZA description when available.
     const label = main && secondary ? `${main}, ${secondary.replace(/, South Africa$/i, '').trim()}` : prediction.description;
     onChange(label.slice(0, maxLength));
     setSuggestions([]);
@@ -139,12 +173,7 @@ export default function AreaAutocomplete({
         onChange={(e) => onChange(e.target.value.slice(0, maxLength))}
         onFocus={() => {
           if (suggestions.length > 0 && inputRef.current) {
-            const rect = inputRef.current.getBoundingClientRect();
-            setDropdown({
-              top: rect.bottom + window.scrollY + 4,
-              left: rect.left + window.scrollX,
-              width: rect.width,
-            });
+            setDropdown(placeDropdown(inputRef.current));
             setOpen(true);
           }
         }}
@@ -172,6 +201,9 @@ export default function AreaAutocomplete({
         >
           <X className="h-3.5 w-3.5" />
         </button>
+      ) : null}
+      {!mapsReady && value.trim().length >= 2 ? (
+        <p className="mt-1 text-[11px] text-slate-400">Type your suburb or city — suggestions load when Maps is available.</p>
       ) : null}
     </div>
   );
