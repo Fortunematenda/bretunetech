@@ -267,12 +267,15 @@ export default function MobileHomePage({ categories, brands, featuredProducts: s
   const [recentlyViewed, setRecentlyViewed] = useState<any[]>([]);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem('recentlyViewed_guest');
-      if (stored) setRecentlyViewed(JSON.parse(stored).slice(0, 5));
-    } catch {}
+    let cancelled = false;
+    import('@/lib/recently-viewed').then(({ resolveLiveRecentlyViewed }) => {
+      resolveLiveRecentlyViewed().then(({ stored }) => {
+        if (!cancelled) setRecentlyViewed(stored.slice(0, 5));
+      });
+    });
 
     productsApi.list({ discount: 'true', inStock: 'true', limit: '24' }).then((data: any) => {
+      if (cancelled) return;
       const now = Date.now();
       const discounted = ((data.products || []) as any[])
         .filter((p: any) => {
@@ -304,6 +307,10 @@ export default function MobileHomePage({ categories, brands, featuredProducts: s
         }));
       setDealProducts(discounted);
     }).catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const displayedCategories = categories.filter(isShowableCategory).slice(0, 8);

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import ProductRail from '@/components/home/ProductRail';
 import type { ProductCardProduct } from '@/components/ui/ProductCard';
 import { productsApi } from '@/lib/api';
+import { resolveLiveRecentlyViewed } from '@/lib/recently-viewed';
 import { useAuthStore } from '@/store/auth-store';
 
 type Category = { id: string; name: string; slug: string; _count?: { products?: number } };
@@ -12,8 +13,6 @@ type Rail = { key: string; title: string; href: string; products: ProductCardPro
 const JUNK_RE = /:|^general$|^material|^brand name/i;
 // A row needs at least a full line (6 on desktop) or it looks half empty.
 const MIN_PRODUCTS = 6;
-// Category rows still show with fewer products; the rest of the line is filled with tiles.
-const MIN_CATEGORY_PRODUCTS = 2;
 /** Always lead with networking the way CCTV used to dominate the homepage rails. */
 const PINNED_HOME_RAILS = [
   { slug: 'internet-networking', name: 'Internet & Networking' },
@@ -41,10 +40,6 @@ const NETWORKING_ACCESSORY_RE =
 /** Outdoor / PtP gear that belongs in Wireless, not the main networking plugs/routers row. */
 const WIRELESS_GEAR_RE =
   /\b(lhg|litebeam|airmax|airfiber|wireless\s*wire|nanobeam|powerbeam|rocket|uisp|ptp|ptmp|\bcpe\b|antenna|dish|sector|bridge)\b/i;
-
-function rvKey(userId?: string) {
-  return `recentlyViewed_${userId ?? 'guest'}`;
-}
 
 type RailProduct = ProductCardProduct & {
   brand?: { slug?: string; name?: string };
@@ -128,30 +123,6 @@ function diversifyNetworkingRail(products: ProductCardProduct[], limit: number):
   }
 
   return shuffleInPlace(picked).slice(0, limit);
-}
-
-function readViewed(userId?: string): any[] {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(rvKey(userId)) || '[]');
-    return Array.isArray(parsed) ? parsed.slice(0, 12) : [];
-  } catch {
-    return [];
-  }
-}
-
-/** Fallback when a product can no longer be fetched: build a card from what we stored. */
-function fromStored(p: any): ProductCardProduct {
-  return {
-    id: p.id,
-    slug: p.slug,
-    name: p.name,
-    sellingPrice: Number(p.price) || 0,
-    originalPrice: p.originalPrice ? Number(p.originalPrice) : undefined,
-    condition: 'NEW',
-    images: p.image ? [{ url: p.image }] : [],
-    stockQuantity: 20,
-    shippingDays: p.shippingDays,
-  };
 }
 
 async function listCategory(
@@ -271,30 +242,17 @@ export default function HomeRails({ categories, featured, middle, after }: Props
     }).slice(0, 4);
   }, [categories]);
 
-  // Recently viewed products (used to pick the 'More like what you viewed' categories).
+  // Recently viewed: drop drafts/deleted from localStorage so they stop 404'ing.
   useEffect(() => {
     let cancelled = false;
-    const stored = readViewed(user?.id);
-    if (stored.length === 0) {
-      setViewed([]);
-      setViewedCats([]);
-      return;
-    }
-    Promise.all(
-      stored.map((p) =>
-        productsApi
-          .getBySlug(p.slug)
-          .then((full) => (full?.id ? (full as ProductCardProduct) : fromStored(p)))
-          .catch(() => fromStored(p))
-      )
-    ).then((items) => {
+    resolveLiveRecentlyViewed(user?.id).then(({ live }) => {
       if (cancelled) return;
-      setViewed(items);
+      setViewed(live as ProductCardProduct[]);
       const counts = new Map<string, number>();
-      items.forEach((it, i) => {
-        const slug = it.category?.slug || stored[i]?.categorySlug;
+      for (const p of live) {
+        const slug = p?.category?.slug;
         if (slug) counts.set(slug, (counts.get(slug) ?? 0) + 1);
-      });
+      }
       setViewedCats([...counts.entries()].sort((a, b) => b[1] - a[1]).map(([s]) => s).slice(0, 2));
     });
     return () => {

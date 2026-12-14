@@ -5,46 +5,25 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth-store';
-
-interface RecentlyViewedProduct {
-  id: string;
-  slug: string;
-  name: string;
-  price: number;
-  image: string;
-  originalPrice?: number;
-  discount?: number;
-  shippingDays?: number;
-}
+import {
+  recentlyViewedKey,
+  resolveLiveRecentlyViewed,
+  type StoredRecentProduct,
+} from '@/lib/recently-viewed';
 
 const RecentlyViewed = () => {
   const { user } = useAuthStore();
-  const [products, setProducts] = useState<RecentlyViewedProduct[]>([]);
+  const [products, setProducts] = useState<StoredRecentProduct[]>([]);
   const scrollRef = React.useRef<HTMLDivElement>(null);
-  const pausedRef = React.useRef(false);
 
   useEffect(() => {
-    const rvKey = `recentlyViewed_${user?.id ?? 'guest'}`;
-
-    const loadRecentlyViewed = () => {
-      try {
-        const stored = localStorage.getItem(rvKey);
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          setProducts(parsed.slice(0, 10));
-        } else {
-          setProducts([]);
-        }
-      } catch (error) {
-        console.error('Error loading recently viewed:', error);
-      }
+    let cancelled = false;
+    resolveLiveRecentlyViewed(user?.id).then(({ stored }) => {
+      if (!cancelled) setProducts(stored.slice(0, 10));
+    });
+    return () => {
+      cancelled = true;
     };
-
-    loadRecentlyViewed();
-
-    const handleStorageChange = () => loadRecentlyViewed();
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
   }, [user?.id]);
 
   const getVisibleCount = () => {
@@ -64,16 +43,14 @@ const RecentlyViewed = () => {
   };
 
   const clearHistory = () => {
-    const rvKey = `recentlyViewed_${user?.id ?? 'guest'}`;
-    localStorage.removeItem(rvKey);
+    localStorage.removeItem(recentlyViewedKey(user?.id));
     setProducts([]);
   };
 
   if (products.length === 0) {
-    return null; // Don't show section if no recently viewed products
+    return null;
   }
 
-  // Fewer items than fit on a row: hide the scroll arrows.
   const count = products.length;
   const arrowsDisplay = count > 5 ? 'flex' : count > 4 ? 'flex lg:hidden' : count > 3 ? 'flex md:hidden' : count > 2 ? 'flex sm:hidden' : 'hidden';
 
@@ -99,7 +76,7 @@ const RecentlyViewed = () => {
               aria-label="Scroll recently viewed left"
               className={`${arrowsDisplay} w-7 h-7 items-center justify-center border border-gray-300 bg-white rounded-full text-gray-500 hover:text-[#003d7a] hover:border-[#003d7a] transition-colors`}
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               type="button"
@@ -107,49 +84,32 @@ const RecentlyViewed = () => {
               aria-label="Scroll recently viewed right"
               className={`${arrowsDisplay} w-7 h-7 items-center justify-center border border-gray-300 bg-white rounded-full text-gray-500 hover:text-[#003d7a] hover:border-[#003d7a] transition-colors`}
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         <div
           ref={scrollRef}
-          className="flex items-stretch gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          style={{ scrollSnapType: 'x mandatory' }}
+          className="flex gap-3 overflow-x-auto scrollbar-hide snap-x snap-mandatory"
+          style={{ scrollbarWidth: 'none' }}
         >
           {products.map((product) => (
             <Link
               key={product.id}
               href={`/products/${product.slug}`}
-              className="shrink-0 w-[calc(85%)] sm:w-[calc(50%-6px)] md:w-[calc(33.333%-8px)] lg:w-[calc(25%-9px)] xl:w-[calc(20%-10px)] group"
-              style={{ scrollSnapAlign: 'start' }}
+              className="flex-shrink-0 w-[calc((100%-24px)/2.2)] sm:w-[calc((100%-36px)/3.2)] md:w-[calc((100%-48px)/4.2)] lg:w-[calc((100%-60px)/5.2)] xl:w-[calc((100%-72px)/6)] snap-start bg-white rounded-lg border border-gray-200 p-2.5 hover:border-[#003d7a]/40 hover:shadow-sm transition-all"
             >
-              <div className="h-full flex items-center gap-3 bg-white rounded-lg p-2 border border-gray-200 hover:shadow-md hover:border-[#003d7a] transition-all duration-200">
-                <div className="w-16 h-16 shrink-0 rounded-md bg-white overflow-hidden flex items-center justify-center">
-                  {product.image ? (
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
-                    />
-                  ) : (
-                    <Clock className="w-5 h-5 text-gray-400" />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h4 className="text-xs font-medium text-gray-900 line-clamp-2 group-hover:text-[#003d7a] transition-colors">
-                    {product.name}
-                  </h4>
-                  <div className="mt-1 flex items-baseline gap-1.5">
-                    <span className="text-sm font-bold text-[#003d7a]">{formatPrice(product.price)}</span>
-                    {product.originalPrice && product.originalPrice > product.price && (
-                      <span className="text-[10px] text-gray-400 line-through whitespace-nowrap">
-                        {formatPrice(product.originalPrice)}
-                      </span>
-                    )}
-                  </div>
-                </div>
+              <div className="aspect-square bg-gray-50 rounded-md mb-2 overflow-hidden flex items-center justify-center">
+                {product.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={product.image} alt={product.name} className="w-full h-full object-contain p-1" />
+                ) : (
+                  <span className="text-[10px] text-gray-400">No image</span>
+                )}
               </div>
+              <p className="text-xs font-medium text-gray-900 line-clamp-2 min-h-[2rem]">{product.name}</p>
+              <p className="mt-1 text-sm font-bold text-[#003d7a]">{formatPrice(product.price || 0)}</p>
             </Link>
           ))}
         </div>
