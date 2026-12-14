@@ -56,7 +56,7 @@ interface AddressAutocompleteProps {
 let googleMapsLoaded = false;
 let googleMapsLoading = false;
 
-function loadGoogleMaps(): Promise<void> {
+export function loadGoogleMaps(): Promise<void> {
   return new Promise((resolve, reject) => {
     if (googleMapsLoaded) {
       resolve();

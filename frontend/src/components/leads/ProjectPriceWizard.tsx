@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { brand } from '@/lib/brand';
 import { looksLikePhone, submitQuickLead } from '@/lib/leads';
 import { trackGenerateLead } from '@/lib/analytics';
+import AreaAutocomplete from '@/components/leads/AreaAutocomplete';
 
 type ServiceKey = 'cctv' | 'wifi' | 'power' | 'other';
 
@@ -275,13 +276,12 @@ export default function ProjectPriceWizard({ className }: { className?: string }
                     <div className="space-y-4">
                       <div>
                         <label htmlFor="wizard-area" className="mb-2 block text-base font-semibold text-slate-900">Which area?</label>
-                        <input
+                        <AreaAutocomplete
                           id="wizard-area"
                           value={area}
-                          onChange={(e) => setArea(e.target.value)}
+                          onChange={setArea}
                           maxLength={100}
-                          placeholder="e.g. Fish Hoek, Bellville, Sandton"
-                          className="h-11 w-full rounded-xl border border-slate-300 px-3 text-sm text-slate-900 placeholder-slate-400 focus:border-[#003d7a] focus:outline-none"
+                          placeholder="Start typing suburb or city…"
                         />
                       </div>
                       <div>
