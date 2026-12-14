@@ -13,6 +13,7 @@ import PromoTiles from '@/components/home/PromoTiles';
 import MobileHomePage from '@/components/sections/MobileHomePage';
 import ShopBySolution from '@/components/sections/ShopBySolution';
 import InstallationServicesCTA from '@/components/sections/InstallationServicesCTA';
+import ProjectPriceWizard from '@/components/leads/ProjectPriceWizard';
 
 const categoryIcons: Record<string, string> = {
   'computers-laptops': '💻', 'laptops': '💻', 'desktop-pcs': '🖥️', 'mini-pcs': '🖥️', 'all-in-one-pcs': '🖥️',
@@ -85,6 +86,7 @@ export default function HomeClient({ categories, brands, featuredProducts, heroS
           after={<DailyDeals />}
         />
 
+        <ProjectPriceWizard className="py-8" />
         <ShopBySolution />
         <InstallationServicesCTA />
       </div>

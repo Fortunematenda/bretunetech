@@ -11,6 +11,7 @@ import { brand } from '@/lib/brand';
 import { resolveBrandLogo } from '@/lib/brand-logos';
 import { pickProductImageUrl } from '@/lib/product-image';
 import { TrackedWhatsAppLink } from '@/components/analytics/TrackedLinks';
+import ProjectPriceWizard from '@/components/leads/ProjectPriceWizard';
 
 /* --- Types ---- */
 interface Category { id: string; name: string; slug: string; imageUrl?: string; children?: Category[]; }
@@ -394,6 +395,9 @@ export default function MobileHomePage({ categories, brands, featuredProducts: s
           </div>
         </div>
       )}
+
+      {/* Project price wizard: quick lead capture */}
+      <ProjectPriceWizard className="mt-2 bg-white py-4 !px-3" />
 
       {/* Services CTA */}
       <div className="bg-white mt-2 px-4 py-3">

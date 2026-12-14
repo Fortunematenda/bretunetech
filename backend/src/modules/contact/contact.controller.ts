@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { logger } from '../../lib/logger';
 import prisma from '../../lib/prisma';
 import { mailer as transporter } from '../../lib/mailer';
+import { strictLimiter } from '../../middleware/rate-limit';
 
 const log = logger.child('ContactController');
 
@@ -95,6 +96,107 @@ IP: ${req.ip}
       success: true,
       message: 'Thank you for your enquiry. We will get back to you shortly.',
     });
+  })
+);
+
+// ─── Quick leads (stock alerts, project price wizard) ─────────────────────────
+// Lighter than the full contact form: a WhatsApp number OR an email is enough.
+
+const leadSchema = z
+  .object({
+    kind: z.enum(['stock-alert', 'project']),
+    name: z.string().trim().max(100).optional(),
+    email: z.string().trim().email('Enter a valid email').max(200).optional().or(z.literal('')),
+    phone: z.string().trim().max(30).optional().or(z.literal('')),
+    service: z.string().trim().max(120).optional(),
+    budget: z.string().trim().max(100).optional(),
+    urgency: z.string().trim().max(100).optional(),
+    details: z.record(z.string(), z.string().max(300)).optional(),
+    product: z
+      .object({
+        name: z.string().max(300),
+        slug: z.string().max(200),
+        sku: z.string().max(100).optional(),
+      })
+      .optional(),
+    message: z.string().trim().max(2000).optional(),
+    website: z.string().max(200).optional(), // honeypot: real people never fill this
+  })
+  .refine((v) => (v.phone && v.phone.replace(/\D/g, '').length >= 9) || !!v.email, {
+    message: 'Add a WhatsApp number or an email so we can reach you',
+    path: ['phone'],
+  });
+
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+
+// POST /api/contact/lead
+router.post(
+  '/lead',
+  strictLimiter,
+  validate(leadSchema),
+  asyncHandler(async (req: Request, res: Response) => {
+    const body = req.body as z.infer<typeof leadSchema>;
+    if (body.website) {
+      res.status(200).json({ success: true }); // bot: pretend it worked
+      return;
+    }
+
+    const site = (process.env.FRONTEND_URL || 'https://bretunetech.com').replace(/\/$/, '');
+    const isStock = body.kind === 'stock-alert';
+    const service = isStock ? 'Stock alert' : body.service || 'Project quote';
+    const lines: string[] = [];
+    if (body.product) {
+      lines.push(`${isStock ? 'Wants to be told when available' : 'Product'}: ${body.product.name}${body.product.sku ? ` (SKU ${body.product.sku})` : ''}`);
+      lines.push(`Link: ${site}/products/${body.product.slug}`);
+    }
+    for (const [k, v] of Object.entries(body.details || {})) if (v) lines.push(`${k}: ${v}`);
+    if (body.message) lines.push('', body.message);
+    const message = lines.join('\n') || service;
+    const name = body.name || (isStock ? 'Stock alert request' : 'Website lead');
+    const contactLine = [body.phone && `WhatsApp/phone: ${body.phone}`, body.email && `Email: ${body.email}`].filter(Boolean).join(' · ');
+
+    log.info('Quick lead submitted', { kind: body.kind, service });
+
+    try {
+      await prisma.enquiry.create({
+        data: {
+          name,
+          email: body.email || '',
+          phone: body.phone || null,
+          service,
+          budget: body.budget || null,
+          urgency: body.urgency || null,
+          message,
+        },
+      });
+    } catch (dbError: any) {
+      log.error('Failed to save quick lead:', { error: dbError.message });
+    }
+
+    try {
+      const waDigits = (body.phone || '').replace(/\D/g, '').replace(/^0/, '27');
+      const subject = isStock
+        ? `Stock alert lead: ${body.product?.name?.slice(0, 80) || 'product'}`
+        : `Project lead: ${service}${body.details?.Area ? ` in ${body.details.Area}` : ''}`;
+      await transporter.sendMail({
+        from: `"Bretunetech Website" <${process.env.SMTP_USER || 'noreply@bretunetech.com'}>`,
+        to: 'sales@bretunetech.com',
+        ...(body.email ? { replyTo: body.email } : {}),
+        subject,
+        text: `${subject}\n\nName: ${name}\n${contactLine}\n\n${message}`,
+        html: `
+          <h2>${esc(subject)}</h2>
+          <p><strong>${esc(name)}</strong><br>${esc(contactLine)}</p>
+          ${waDigits.length >= 9 ? `<p><a href="https://wa.me/${waDigits}" style="background:#25D366;color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none;font-weight:bold">Reply on WhatsApp</a></p>` : ''}
+          <p style="white-space:pre-wrap;background:#f5f5f5;padding:15px;border-radius:5px;max-width:600px">${esc(message)}</p>
+        `,
+      });
+    } catch (emailError: any) {
+      log.error('Failed to send quick lead email:', { error: emailError.message });
+    }
+
+    res.status(200).json({ success: true });
   })
 );
 

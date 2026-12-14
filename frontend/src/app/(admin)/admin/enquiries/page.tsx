@@ -185,7 +185,7 @@ export default function EnquiriesPage() {
                         {enq.status}
                       </span>
                     </div>
-                    <p className="text-gray-500 text-xs mt-0.5 truncate">{enq.email} {enq.phone && `· ${enq.phone}`}</p>
+                    <p className="text-gray-500 text-xs mt-0.5 truncate">{[enq.email, enq.phone].filter(Boolean).join(' · ')}</p>
                     <p className="text-gray-500 text-xs mt-1 line-clamp-1">{enq.message}</p>
                   </div>
 
@@ -200,10 +200,12 @@ export default function EnquiriesPage() {
                   <div className="border-t border-gray-200 p-4 space-y-4">
                     {/* Contact info */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {enq.email && (
                       <div className="flex items-center gap-2 text-xs text-gray-500">
                         <Mail className="w-3.5 h-3.5 text-gray-500" />
                         <a href={`mailto:${enq.email}`} className="hover:text-gray-900 truncate">{enq.email}</a>
                       </div>
+                      )}
                       {enq.phone && (
                         <div className="flex items-center gap-2 text-xs text-gray-500">
                           <Phone className="w-3.5 h-3.5 text-gray-500" />
@@ -281,6 +283,7 @@ export default function EnquiriesPage() {
                       >
                         Save Notes
                       </button>
+                      {enq.email && (
                       <button
                         onClick={() => openReply(enq)}
                         className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-green-600 hover:bg-green-500 text-white transition-colors"
@@ -288,9 +291,10 @@ export default function EnquiriesPage() {
                         <Reply className="w-3 h-3" />
                         Reply via Email
                       </button>
+                      )}
                       {enq.phone && (
                         <a
-                          href={`https://wa.me/${enq.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${enq.name}, thank you for your enquiry about ${enq.service || 'our services'}. `)}`}
+                          href={`https://wa.me/${enq.phone.replace(/\D/g, '').replace(/^0/, '27')}?text=${encodeURIComponent(`Hi ${enq.name}, thank you for your enquiry about ${enq.service || 'our services'}. `)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-gray-900 transition-colors"

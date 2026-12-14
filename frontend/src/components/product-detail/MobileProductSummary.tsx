@@ -9,6 +9,7 @@ import { brand } from '@/lib/brand';
 import { addressesApi } from '@/lib/api';
 import { useAuthStore } from '@/store/auth-store';
 import { supplierAvailabilityOf } from '@/lib/supplier-availability';
+import StockAlertBox from '@/components/leads/StockAlertBox';
 import { SupplierAvailabilityNote } from './SupplierAvailabilityNote';
 
 const DEFAULT_DELIVER_TO = brand.location;
@@ -22,6 +23,7 @@ const WAREHOUSES = [
 interface MobileProductSummaryProps {
   product: {
     name: string;
+    slug: string;
     sellingPrice: number;
     originalPrice?: number;
     sku?: string;
@@ -179,6 +181,10 @@ export default function MobileProductSummary({
             </p>
           </div>
         </div>
+      )}
+
+      {!inStock && (
+        <StockAlertBox product={product} onRequest={supplier?.code === 'D'} />
       )}
 
       {requiresWarehouse ? (

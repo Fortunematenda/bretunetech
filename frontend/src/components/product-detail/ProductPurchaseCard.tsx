@@ -28,6 +28,7 @@ import { Separator } from '@/components/ui/separator';
 import { iconSize } from '@/lib/icons';
 import { supplierAvailabilityOf } from '@/lib/supplier-availability';
 import { SupplierAvailabilityNote } from './SupplierAvailabilityNote';
+import StockAlertBox from '@/components/leads/StockAlertBox';
 
 const DEFAULT_DELIVER_TO = brand.location;
 
@@ -306,6 +307,10 @@ export default function ProductPurchaseCard({
           </button>
         </div>
       </div>
+
+      {!inStock ? (
+        <StockAlertBox product={product} onRequest={supplier?.code === 'D'} className="mt-4" />
+      ) : null}
 
       {/* 7. Primary action (out of stock: capture the lead instead of a dead button) */}
       {!inStock ? (
