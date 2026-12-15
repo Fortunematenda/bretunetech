@@ -130,6 +130,172 @@ const leadSchema = z
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
+function detailRowsHtml(details: Record<string, string> | undefined): string {
+  const entries = Object.entries(details || {}).filter(([, v]) => !!v?.trim());
+  if (!entries.length) return '';
+  return entries
+    .map(
+      ([k, v], i) => `
+      <tr>
+        <td style="padding:12px 16px;border-bottom:1px solid #e8eef5;background:${i % 2 ? '#f8fafc' : '#ffffff'};width:34%;font-size:13px;color:#64748b;font-weight:600;vertical-align:top;">${esc(k)}</td>
+        <td style="padding:12px 16px;border-bottom:1px solid #e8eef5;background:${i % 2 ? '#f8fafc' : '#ffffff'};font-size:14px;color:#0f172a;font-weight:600;">${esc(v)}</td>
+      </tr>`,
+    )
+    .join('');
+}
+
+function buildLeadEmailHtml(opts: {
+  isStock: boolean;
+  subject: string;
+  name: string;
+  phone?: string;
+  email?: string;
+  service: string;
+  urgency?: string;
+  budget?: string;
+  details?: Record<string, string>;
+  product?: { name: string; slug: string; sku?: string };
+  message?: string;
+  site: string;
+  waDigits: string;
+}): string {
+  const badgeBg = opts.isStock ? '#b45309' : '#003d7a';
+  const badgeLabel = opts.isStock ? 'Stock alert' : 'Project quote';
+  const area = opts.details?.Area?.trim();
+  const subtitle = opts.isStock
+    ? 'Someone wants to be notified when this item is back in stock.'
+    : area
+      ? `${esc(opts.service)} · ${esc(area)}`
+      : esc(opts.service);
+
+  const productBlock =
+    opts.product
+      ? `
+      <tr>
+        <td style="padding:0 28px 20px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #dbe4f0;border-radius:10px;overflow:hidden;">
+            <tr><td style="padding:10px 14px;background:#003d7a;color:#fff;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;">Product</td></tr>
+            <tr><td style="padding:14px;background:#fff;">
+              <div style="font-size:15px;font-weight:700;color:#0f172a;margin:0 0 6px;">${esc(opts.product.name)}</div>
+              ${opts.product.sku ? `<div style="font-size:12px;color:#64748b;margin:0 0 10px;">SKU ${esc(opts.product.sku)}</div>` : ''}
+              <a href="${esc(opts.site)}/products/${esc(opts.product.slug)}" style="display:inline-block;font-size:13px;font-weight:700;color:#003d7a;text-decoration:none;">View product →</a>
+            </td></tr>
+          </table>
+        </td>
+      </tr>`
+      : '';
+
+  const detailsHtml = detailRowsHtml(opts.details);
+  const detailBlock = detailsHtml
+    ? `
+      <tr>
+        <td style="padding:0 28px 8px;">
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#64748b;margin:0 0 8px;">Project details</div>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #dbe4f0;border-radius:10px;overflow:hidden;">
+            ${detailsHtml}
+          </table>
+        </td>
+      </tr>`
+    : '';
+
+  const metaRows = [
+    opts.urgency ? ['Timeline', opts.urgency] : null,
+    opts.budget ? ['Budget', opts.budget] : null,
+  ].filter(Boolean) as [string, string][];
+
+  const metaBlock =
+    metaRows.length && !opts.details?.Timeline && !opts.details?.Budget
+      ? `
+      <tr>
+        <td style="padding:0 28px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #dbe4f0;border-radius:10px;overflow:hidden;">
+            ${metaRows
+              .map(
+                ([k, v], i) => `
+              <tr>
+                <td style="padding:12px 16px;border-bottom:1px solid #e8eef5;background:${i % 2 ? '#f8fafc' : '#ffffff'};width:34%;font-size:13px;color:#64748b;font-weight:600;">${esc(k)}</td>
+                <td style="padding:12px 16px;border-bottom:1px solid #e8eef5;background:${i % 2 ? '#f8fafc' : '#ffffff'};font-size:14px;color:#0f172a;font-weight:600;">${esc(v)}</td>
+              </tr>`,
+              )
+              .join('')}
+          </table>
+        </td>
+      </tr>`
+      : '';
+
+  const noteBlock = opts.message
+    ? `
+      <tr>
+        <td style="padding:8px 28px 20px;">
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#64748b;margin:0 0 8px;">Notes</div>
+          <div style="padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;line-height:1.5;color:#334155;white-space:pre-wrap;">${esc(opts.message)}</div>
+        </td>
+      </tr>`
+    : '';
+
+  const waButton =
+    opts.waDigits.length >= 9
+      ? `<a href="https://wa.me/${opts.waDigits}" style="display:inline-block;background:#25D366;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;">Reply on WhatsApp</a>`
+      : '';
+
+  const mailButton = opts.email
+    ? `<a href="mailto:${esc(opts.email)}" style="display:inline-block;background:#003d7a;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;${waButton ? 'margin-left:8px;' : ''}">Reply by email</a>`
+    : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#eef2f7;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f7;padding:24px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #d7e0ec;box-shadow:0 8px 24px rgba(15,23,42,0.06);">
+        <tr>
+          <td style="background:linear-gradient(135deg,#003d7a 0%,#0055a4 100%);padding:22px 28px;">
+            <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.75);font-weight:700;margin:0 0 8px;">BretuneTech · Website lead</div>
+            <div style="display:inline-block;background:${badgeBg};color:#fff;font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin:0 0 12px;border:1px solid rgba(255,255,255,0.25);">${badgeLabel}</div>
+            <h1 style="margin:0;font-size:22px;line-height:1.3;color:#ffffff;font-weight:700;">${esc(opts.subject.replace(/^Project lead:\s*/i, '').replace(/^Stock alert lead:\s*/i, ''))}</h1>
+            <p style="margin:8px 0 0;font-size:14px;color:rgba(255,255,255,0.85);">${subtitle}</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 28px 8px;">
+            <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#64748b;margin:0 0 10px;">Customer</div>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #dbe4f0;border-radius:10px;overflow:hidden;">
+              <tr>
+                <td style="padding:14px 16px;background:#f8fafc;">
+                  <div style="font-size:17px;font-weight:700;color:#0f172a;margin:0 0 6px;">${esc(opts.name)}</div>
+                  ${opts.phone ? `<div style="font-size:14px;color:#334155;margin:0 0 4px;">📱 <a href="tel:${esc(opts.phone)}" style="color:#003d7a;text-decoration:none;font-weight:600;">${esc(opts.phone)}</a></div>` : ''}
+                  ${opts.email ? `<div style="font-size:14px;color:#334155;">✉️ <a href="mailto:${esc(opts.email)}" style="color:#003d7a;text-decoration:none;font-weight:600;">${esc(opts.email)}</a></div>` : ''}
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        ${waButton || mailButton ? `
+        <tr>
+          <td style="padding:16px 28px 20px;">
+            ${waButton}${mailButton}
+          </td>
+        </tr>` : ''}
+        ${productBlock}
+        ${detailBlock}
+        ${metaBlock}
+        ${noteBlock}
+        <tr>
+          <td style="padding:18px 28px 24px;border-top:1px solid #e8eef5;">
+            <p style="margin:0;font-size:12px;line-height:1.5;color:#94a3b8;">
+              Sent from the BretuneTech website project wizard.<br>
+              Reply to this email to contact the customer directly${opts.email ? '' : ' (no reply-to email was provided)'}.
+            </p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
 // POST /api/contact/lead
 router.post(
   '/lead',
@@ -185,12 +351,21 @@ router.post(
         ...(body.email ? { replyTo: body.email } : {}),
         subject,
         text: `${subject}\n\nName: ${name}\n${contactLine}\n\n${message}`,
-        html: `
-          <h2>${esc(subject)}</h2>
-          <p><strong>${esc(name)}</strong><br>${esc(contactLine)}</p>
-          ${waDigits.length >= 9 ? `<p><a href="https://wa.me/${waDigits}" style="background:#25D366;color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none;font-weight:bold">Reply on WhatsApp</a></p>` : ''}
-          <p style="white-space:pre-wrap;background:#f5f5f5;padding:15px;border-radius:5px;max-width:600px">${esc(message)}</p>
-        `,
+        html: buildLeadEmailHtml({
+          isStock,
+          subject,
+          name,
+          phone: body.phone || undefined,
+          email: body.email || undefined,
+          service,
+          urgency: body.urgency || undefined,
+          budget: body.budget || undefined,
+          details: body.details,
+          product: body.product,
+          message: body.message,
+          site,
+          waDigits,
+        }),
       });
     } catch (emailError: any) {
       log.error('Failed to send quick lead email:', { error: emailError.message });
