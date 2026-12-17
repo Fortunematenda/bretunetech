@@ -60,8 +60,16 @@ interface Props {
 export default function HomeClient({ categories, brands, featuredProducts }: Props) {
   return (
     <div className="min-h-screen">
+      {/* Brand logo carousel directly under the main navigation (desktop). */}
+      <div className="hidden md:block bg-white border-b border-gray-200 px-4 sm:px-6 lg:px-8 py-3">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="sr-only">Featured brands</h2>
+          <BrandLogos />
+        </div>
+      </div>
+
       {/* Shared by mobile and desktop: hero (the page's single H1) and category shortcuts. */}
-      <HomeHero products={featuredProducts} />
+      <HomeHero />
       <HomeCategoryGrid />
 
       {/* ── Mobile Layout ── */}
@@ -71,13 +79,6 @@ export default function HomeClient({ categories, brands, featuredProducts }: Pro
 
       {/* ── Desktop Layout ── */}
       <div className="hidden md:block">
-        <div className="px-4 sm:px-6 lg:px-8 pt-6">
-          <div className="max-w-7xl mx-auto">
-            <h2 className="sr-only">Featured brands</h2>
-            <BrandLogos />
-          </div>
-        </div>
-
         {/* Admin home-page banners (Admin → Ads) still show when configured. */}
         <HomePromoBanner fallback={null} />
 

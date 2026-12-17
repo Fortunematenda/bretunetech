@@ -1,74 +1,84 @@
 import Link from 'next/link';
-import { ArrowRight, Cable, Camera, FileText, Network, Radio, Router, ShoppingBag, Wifi, Wrench } from 'lucide-react';
+import { ArrowRight, Cable, Camera, CheckCircle2, FileText, Network, Radio, Router, ShoppingBag, Wifi, Wrench } from 'lucide-react';
 
-type HeroProduct = { id: string; slug: string; name: string; image: string };
+const heroTiles = [
+  { title: 'Networking & Wi-Fi', text: 'Routers, switches, access points', href: '/products/category/networking', Icon: Wifi },
+  { title: 'CCTV & Security', text: 'Cameras, NVRs and recording', href: '/products/category/cctv-security', Icon: Camera },
+  { title: 'Cabling & Racks', text: 'Cat6, patch panels, cabinets', href: '/services/structured-cabling', Icon: Cable },
+  { title: 'Installation', text: 'On-site setup in Cape Town', href: '/services', Icon: Wrench },
+];
 
 /**
- * Homepage hero: the page's single H1, the three primary actions, and real
- * catalogue product photos (no stock imagery).
+ * Homepage hero in the BretuneTech navy/orange style: the page's single H1
+ * and the three primary actions (shop, book an installation, request a quote).
  */
-export function HomeHero({ products }: { products: HeroProduct[] }) {
-  const tiles = products.filter((p) => p.image && !p.image.includes('placeholder')).slice(0, 4);
-
+export function HomeHero() {
   return (
     <section className="px-3 pt-3 sm:px-6 lg:px-8 md:pt-5">
-      <div className="mx-auto max-w-7xl overflow-hidden rounded-2xl bg-gradient-to-br from-[#eaf2fb] to-[#f6f9fd] ring-1 ring-[#003d7a]/10">
-        <div className="grid items-center gap-6 p-5 sm:p-8 md:grid-cols-[1.1fr_1fr] lg:p-10">
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-2xl bg-gradient-to-br from-[#06264d] via-[#0a3466] to-[#003d7a]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-orange-500/10 blur-3xl"
+        />
+        <div className="relative grid items-center gap-6 p-5 sm:p-8 lg:grid-cols-[1.15fr_1fr] lg:p-10">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#003d7a]/70">
+            <span className="inline-block rounded-full bg-orange-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-orange-300 ring-1 ring-orange-400/30">
               Enterprise technology. Reliable connectivity.
-            </p>
-            <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-[#0b2545] sm:text-3xl lg:text-[2.5rem]">
-              Networking, Wi-Fi &amp; CCTV Solutions in Cape Town
+            </span>
+            <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-[2.4rem]">
+              Networking, Wi-Fi &amp; CCTV Solutions <span className="text-orange-400">in Cape Town</span>
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-gray-600 sm:text-base">
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-blue-50/90 sm:text-base">
               Professional network installations, reliable Wi-Fi solutions and quality networking equipment delivered
               across South Africa.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <Link
                 href="/products"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#003d7a] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0056b3]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-400"
               >
                 <ShoppingBag className="h-4 w-4" /> Shop Products
               </Link>
               <Link
                 href="/services/book"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#003d7a] bg-white px-4 py-2.5 text-sm font-semibold text-[#003d7a] hover:bg-[#003d7a]/5"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/40 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
               >
                 <Wrench className="h-4 w-4" /> Book an Installation
               </Link>
               <Link
                 href="/quote"
-                className="inline-flex items-center gap-1 px-2 py-2.5 text-sm font-semibold text-orange-600 hover:underline"
+                className="inline-flex items-center gap-1 px-2 py-2.5 text-sm font-semibold text-orange-300 hover:text-orange-200 hover:underline"
               >
                 <FileText className="h-4 w-4" /> Request a Quote
               </Link>
             </div>
+            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-blue-50/90 sm:text-sm">
+              {['Nationwide delivery', 'On-site installation in Cape Town', 'Local support'].map((item) => (
+                <li key={item} className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" /> {item}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {tiles.length === 4 && (
-            <div className="hidden grid-cols-2 gap-3 md:grid">
-              {tiles.map((p, i) => (
+          <ul className="hidden gap-3 sm:grid sm:grid-cols-2">
+            {heroTiles.map(({ title, text, href, Icon }) => (
+              <li key={title}>
                 <Link
-                  key={p.id}
-                  href={`/products/${p.slug}`}
-                  className="group flex aspect-[16/10] items-center justify-center rounded-xl bg-white p-4 shadow-sm ring-1 ring-black/5 transition hover:shadow-md"
+                  href={href}
+                  className="flex h-full items-center gap-3 rounded-xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm transition hover:bg-white/10"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={p.image}
-                    alt={p.name}
-                    width={240}
-                    height={180}
-                    loading={i < 2 ? 'eager' : 'lazy'}
-                    fetchPriority={i === 0 ? 'high' : undefined}
-                    className="max-h-full w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                  />
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#003d7a]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-bold text-white">{title}</span>
+                    <span className="block text-xs text-blue-100/80">{text}</span>
+                  </span>
                 </Link>
-              ))}
-            </div>
-          )}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
