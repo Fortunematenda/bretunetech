@@ -181,24 +181,24 @@ function BookForm() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="bk-name" className={labelCls}>Full name *</label>
-                <input id="bk-name" required value={form.customerName} onChange={(e) => set('customerName', e.target.value)} placeholder="John Smith" className={inputCls} autoComplete="name" />
+                <input id="bk-name" required value={form.customerName} onChange={(e) => set('customerName', e.target.value)} placeholder="Your full name" className={inputCls} autoComplete="name" />
               </div>
               <div>
                 <label htmlFor="bk-company" className={labelCls}>Company <span className="font-normal text-gray-400">(optional)</span></label>
-                <input id="bk-company" value={form.company} onChange={(e) => set('company', e.target.value)} placeholder="Acme Corp" className={inputCls} autoComplete="organization" />
+                <input id="bk-company" value={form.company} onChange={(e) => set('company', e.target.value)} placeholder="Company name" className={inputCls} autoComplete="organization" />
               </div>
               <div>
                 <label htmlFor="bk-email" className={labelCls}>Email *</label>
                 <div className="relative">
                   <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                  <input id="bk-email" required type="email" value={form.customerEmail} onChange={(e) => set('customerEmail', e.target.value)} placeholder="john@company.com" className={`${inputCls} pl-9`} autoComplete="email" />
+                  <input id="bk-email" required type="email" value={form.customerEmail} onChange={(e) => set('customerEmail', e.target.value)} placeholder="you@email.com" className={`${inputCls} pl-9`} autoComplete="email" />
                 </div>
               </div>
               <div>
                 <label htmlFor="bk-phone" className={labelCls}>Phone *</label>
                 <div className="relative">
                   <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                  <input id="bk-phone" required type="tel" value={form.customerPhone} onChange={(e) => set('customerPhone', e.target.value)} placeholder="072 000 0000" className={`${inputCls} pl-9`} autoComplete="tel" />
+                  <input id="bk-phone" required type="tel" value={form.customerPhone} onChange={(e) => set('customerPhone', e.target.value)} placeholder="Your phone number" className={`${inputCls} pl-9`} autoComplete="tel" />
                 </div>
               </div>
             </div>
@@ -210,11 +210,11 @@ function BookForm() {
             <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
               <div className="col-span-2 sm:col-span-6">
                 <label htmlFor="bk-address" className={labelCls}>Street address *</label>
-                <input id="bk-address" required value={form.address} onChange={(e) => set('address', e.target.value)} placeholder="123 Main Street" className={inputCls} autoComplete="street-address" />
+                <input id="bk-address" required value={form.address} onChange={(e) => set('address', e.target.value)} placeholder="Street address" className={inputCls} autoComplete="street-address" />
               </div>
               <div className="col-span-2 sm:col-span-2">
                 <label htmlFor="bk-city" className={labelCls}>City / suburb *</label>
-                <input id="bk-city" required value={form.city} onChange={(e) => set('city', e.target.value)} placeholder="Cape Town" className={inputCls} autoComplete="address-level2" />
+                <input id="bk-city" required value={form.city} onChange={(e) => set('city', e.target.value)} placeholder="Suburb or city" className={inputCls} autoComplete="address-level2" />
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="bk-province" className={labelCls}>Province *</label>
@@ -225,7 +225,7 @@ function BookForm() {
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="bk-postal" className={labelCls}>Postal code *</label>
-                <input id="bk-postal" required value={form.postalCode} onChange={(e) => set('postalCode', e.target.value)} placeholder="8001" className={inputCls} autoComplete="postal-code" inputMode="numeric" />
+                <input id="bk-postal" required value={form.postalCode} onChange={(e) => set('postalCode', e.target.value)} placeholder="Postal code" className={inputCls} autoComplete="postal-code" inputMode="numeric" />
               </div>
             </div>
           </section>
