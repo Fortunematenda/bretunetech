@@ -82,12 +82,21 @@ export default async function ServiceLandingPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      <Link
-        href="/services"
-        className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#003d7a] mb-6"
-      >
-        <ArrowLeft className="w-4 h-4" /> All services
-      </Link>
+      <nav aria-label="Breadcrumb" className="mb-6">
+        <ol className="flex flex-wrap items-center gap-1.5 text-sm text-gray-500">
+          <li>
+            <Link href="/" className="hover:text-[#003d7a]">Home</Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href="/services" className="inline-flex items-center gap-1 hover:text-[#003d7a]">
+              <ArrowLeft className="w-3.5 h-3.5" /> Services
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="text-gray-700">{service.name}</li>
+        </ol>
+      </nav>
 
       <p className="text-xs font-semibold uppercase tracking-wider text-[#003d7a] mb-2">
         BretuneTech Services
@@ -124,6 +133,20 @@ export default async function ServiceLandingPage({ params }: Props) {
         </TrackedPhoneLink>
       </div>
 
+      {service.problems && service.problems.length > 0 && (
+        <section className="mb-8 rounded-2xl border border-gray-200 bg-gray-50 p-5">
+          <h2 className="text-xl font-bold text-gray-900 mb-3">Problems this service solves</h2>
+          <ul className="space-y-2">
+            {service.problems.map((problem) => (
+              <li key={problem} className="flex items-start gap-2 text-sm text-gray-600">
+                <CheckCircle2 className="w-4 h-4 text-[#003d7a] shrink-0 mt-0.5" />
+                {problem}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="space-y-8 mb-8">
         {service.sections.map((section) => (
           <section key={section.heading}>
@@ -135,7 +158,7 @@ export default async function ServiceLandingPage({ params }: Props) {
 
       {service.offerings && service.offerings.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Our Services</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-4">What&apos;s included</h2>
           <div className="space-y-3">
             {service.offerings.map((item) => (
               <div key={item.title} className="rounded-2xl border border-gray-200 bg-white p-5">
@@ -147,7 +170,50 @@ export default async function ServiceLandingPage({ params }: Props) {
         </section>
       )}
 
-      <div className="grid sm:grid-cols-2 gap-4 mb-8">
+      {service.useCases && (
+        <section className="mb-8">
+          <h2 className="text-xl font-bold text-gray-900 mb-4">For homes and businesses</h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {(
+              [
+                ['Homes', service.useCases.residential],
+                ['Businesses', service.useCases.business],
+              ] as const
+            ).map(([label, items]) => (
+              <div key={label} className="rounded-2xl border border-gray-200 bg-white p-5">
+                <h3 className="text-sm font-bold text-gray-900 mb-2">{label}</h3>
+                <ul className="space-y-2">
+                  {items.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-sm text-gray-600">
+                      <CheckCircle2 className="w-4 h-4 text-[#003d7a] shrink-0 mt-0.5" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {service.equipment && service.equipment.length > 0 && (
+        <section className="mb-8">
+          <h2 className="text-xl font-bold text-gray-900 mb-3">Equipment and technologies</h2>
+          <ul className="flex flex-wrap gap-2">
+            {service.equipment.map((item) => (
+              <li
+                key={item}
+                className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700"
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className={`grid gap-4 mb-8 ${service.useCases ? '' : 'sm:grid-cols-2'}`}>
+        {!service.useCases && (
         <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5">
           <h2 className="text-sm font-bold text-gray-900 mb-2">Who it&apos;s for</h2>
           {service.audiencePoints ? (
@@ -163,8 +229,9 @@ export default async function ServiceLandingPage({ params }: Props) {
             <p className="text-sm text-gray-600">{service.audience}</p>
           )}
         </div>
+        )}
         <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5">
-          <h2 className="text-sm font-bold text-gray-900 mb-2">How we work</h2>
+          <h2 className="text-sm font-bold text-gray-900 mb-2">How the installation works</h2>
           {service.steps ? (
             <ol className="space-y-3">
               {service.steps.map((step, index) => (
@@ -182,7 +249,7 @@ export default async function ServiceLandingPage({ params }: Props) {
       </div>
 
       <div className="rounded-2xl border border-[#003d7a]/20 bg-[#003d7a]/5 p-5 mb-8">
-        <h2 className="text-sm font-bold text-gray-900 mb-2">Pricing guidance</h2>
+        <h2 className="text-sm font-bold text-gray-900 mb-2">How much does it cost?</h2>
         <p className="text-sm text-gray-600">{service.pricingNote}</p>
       </div>
 
@@ -230,6 +297,35 @@ export default async function ServiceLandingPage({ params }: Props) {
               Cape Town coverage details →
             </Link>
           </div>
+        </div>
+      </div>
+
+      <div className="rounded-2xl bg-[#003d7a] p-6 text-white mb-10">
+        <h2 className="text-lg font-bold mb-2">Request a {service.name} quote</h2>
+        <p className="text-sm text-blue-100 mb-4">
+          Send your suburb, the type of property and what you need. Photos help us quote accurately. We confirm the
+          price before any work starts.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/quote?service=${service.slug}`}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-orange-500 hover:bg-orange-400 text-white text-sm font-semibold rounded-xl"
+          >
+            <FileText className="w-4 h-4" /> Request a quote
+          </Link>
+          <Link
+            href={`/services/book?service=${service.slug}`}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white text-[#003d7a] text-sm font-semibold rounded-xl"
+          >
+            Book a site visit
+          </Link>
+          <TrackedWhatsAppLink
+            location={`service_${service.slug}_footer`}
+            href={`https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(service.whatsappMessage)}`}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-green-600 hover:bg-green-500 text-white text-sm font-semibold rounded-xl"
+          >
+            <MessageCircle className="w-4 h-4" /> WhatsApp
+          </TrackedWhatsAppLink>
         </div>
       </div>
 

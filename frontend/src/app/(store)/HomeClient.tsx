@@ -3,7 +3,6 @@
 import React from 'react';
 import Link from 'next/link';
 import BrandLogos from '@/components/ads/BrandLogos';
-import PremiumHero from '@/components/sections/PremiumHero';
 import DailyDeals from '@/components/sections/DailyDeals';
 import { toProductCardProduct } from '@/components/ui/EnhancedProductCard';
 import HomePromoBanner from '@/components/home/HomePromoBanner';
@@ -12,7 +11,7 @@ import HomeRails from '@/components/home/HomeRails';
 import PromoTiles from '@/components/home/PromoTiles';
 import MobileHomePage from '@/components/sections/MobileHomePage';
 import ShopBySolution from '@/components/sections/ShopBySolution';
-import InstallationServicesCTA from '@/components/sections/InstallationServicesCTA';
+import { HomeCategoryGrid, HomeHero, HomeInstallationServices } from '@/components/home/HomeHero';
 import ProjectPriceWizard from '@/components/leads/ProjectPriceWizard';
 
 const categoryIcons: Record<string, string> = {
@@ -56,12 +55,15 @@ interface Props {
   categories: Category[];
   brands: Brand[];
   featuredProducts: FeaturedProduct[];
-  heroSettings?: any;
 }
 
-export default function HomeClient({ categories, brands, featuredProducts, heroSettings = null }: Props) {
+export default function HomeClient({ categories, brands, featuredProducts }: Props) {
   return (
     <div className="min-h-screen">
+      {/* Shared by mobile and desktop: hero (the page's single H1) and category shortcuts. */}
+      <HomeHero products={featuredProducts} />
+      <HomeCategoryGrid />
+
       {/* ── Mobile Layout ── */}
       <div className="md:hidden">
         <MobileHomePage categories={categories} brands={brands} featuredProducts={featuredProducts} />
@@ -69,13 +71,15 @@ export default function HomeClient({ categories, brands, featuredProducts, heroS
 
       {/* ── Desktop Layout ── */}
       <div className="hidden md:block">
-        <div className="bg-white border-b border-gray-200 px-4 sm:px-6 lg:px-8 py-3">
+        <div className="px-4 sm:px-6 lg:px-8 pt-6">
           <div className="max-w-7xl mx-auto">
+            <h2 className="sr-only">Featured brands</h2>
             <BrandLogos />
           </div>
         </div>
 
-        <HomePromoBanner fallback={<PremiumHero initialSettings={heroSettings} />} />
+        {/* Admin home-page banners (Admin → Ads) still show when configured. */}
+        <HomePromoBanner fallback={null} />
 
         <RecentlyViewed />
 
@@ -88,8 +92,9 @@ export default function HomeClient({ categories, brands, featuredProducts, heroS
 
         <ProjectPriceWizard className="py-8" />
         <ShopBySolution />
-        <InstallationServicesCTA />
       </div>
+
+      <HomeInstallationServices />
     </div>
   );
 }

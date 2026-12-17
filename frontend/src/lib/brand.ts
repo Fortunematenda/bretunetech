@@ -40,9 +40,9 @@ export const serviceCatalog = [
   },
   {
     slug: 'network-installation',
-    name: 'Network Installation & Structured Cabling',
+    name: 'Network Installation',
     description:
-      'Internal network installation, structured Ethernet cabling, router configuration and WiFi distribution after your fibre or internet connection is already active.',
+      'Complete home and office networks: routers, switches, Wi-Fi and any cabling needed, installed and configured together once your fibre or internet connection is active.',
     audience: 'Homes and businesses that need internal networking once the ISP connection is live',
     process: 'Site assessment → network planning → installation and configuration → testing and handover',
   },
@@ -82,7 +82,7 @@ export const serviceCatalog = [
     slug: 'structured-cabling',
     name: 'Structured Cabling',
     description:
-      'Copper structured cabling in Cape Town: CAT6 drops, patch panels, cabinets, and labelled outlets for desks, access points, and cameras.',
+      'Cat6 network cabling in Cape Town: data points, access point and camera drops, patch panels and cabinets, tested and labelled at both ends.',
     audience: 'Offices, shops, and homes that need tidy, documented cabling rather than loose patch leads',
     process: 'Path survey → pull and terminate → test and label → hand over a port map',
   },

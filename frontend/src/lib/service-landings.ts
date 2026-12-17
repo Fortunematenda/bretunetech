@@ -19,6 +19,12 @@ export type ServiceLanding = {
   offerings?: { title: string; description: string }[];
   audiencePoints?: string[];
   steps?: { title: string; description: string }[];
+  /** Separate home and business examples, shown side by side. */
+  useCases?: { residential: string[]; business: string[] };
+  /** Equipment and technologies the service typically involves. */
+  equipment?: string[];
+  /** Short list of the problems the service solves. */
+  problems?: string[];
   coverage?: string;
   areaServed?: string;
   disclaimer?: string;
@@ -50,211 +56,388 @@ function landing(
 
 export const serviceLandings: ServiceLanding[] = [
   landing('wifi-installations', {
-    title: 'Wi-Fi Installation Cape Town',
+    title: 'Home & Office Wi-Fi Installation Cape Town',
     metaDescription:
-      'Wi-Fi installation in Cape Town for offices, shops, and homes. Site survey, access-point placement, and handover of SSIDs and admin access. Request a quote.',
-    h1: 'Wi-Fi Installation in Cape Town',
+      'Home and office Wi-Fi installation in Cape Town and Fish Hoek. Access points, mesh and UniFi installed for full coverage, then tested room by room. Request a quote.',
+    keywords: [
+      'home Wi-Fi installer',
+      'Wi-Fi installation Cape Town',
+      'Wi-Fi installation Fish Hoek',
+      'home Wi-Fi installation',
+      'office Wi-Fi installation',
+      'Wi-Fi coverage improvement',
+      'UniFi installation Cape Town',
+      'mesh Wi-Fi installation',
+    ],
+    h1: 'Home & Office Wi-Fi Installation in Cape Town',
     intro:
-      'We design and install Wi-Fi that covers the rooms people actually use, then test it before we leave.',
+      'We fix weak and patchy Wi-Fi by placing the right access points in the right places, then test the rooms you actually use before we leave. Homes, home offices and businesses across Cape Town and the Southern Peninsula.',
     paragraphs: [],
+    problems: [
+      'Wi-Fi drops or slows down in bedrooms, upstairs or at the far end of the house.',
+      'Video calls freeze in the home office.',
+      'Range extenders were added but the connection is still unreliable.',
+      'The garden, patio or cottage has no usable signal.',
+      'An office or shop has too many devices for a single router.',
+    ],
     sections: [
       {
-        heading: 'What a Wi-Fi installation includes',
-        body: 'A typical job starts with a walkthrough or floor plan so we can see walls, interference, and where people work. We then recommend how many access points you need, where they should go, and whether they should run on existing cabling or new PoE drops. After installation we check coverage, set channel and power levels, and hand over SSIDs, a guest network if you want one, and the admin login.',
+        heading: 'Why one router is often not enough',
+        body: 'An ISP router is usually installed where the fibre enters the building, not where people use the Wi-Fi. Thick walls, concrete slabs, double storeys and long single-storey layouts all reduce coverage. Adding properly placed access points, ideally connected by cable, gives stronger and more consistent Wi-Fi than pushing one router or chaining range extenders.',
       },
       {
-        heading: 'Equipment we configure',
-        body: 'We regularly work with MikroTik, Ubiquiti, Reyee, Ruijie, and similar business Wi-Fi. Equipment can come from our store, or we can reuse suitable access points and switches you already own after a compatibility check. This page is for indoor and campus Wi-Fi. A wireless bridge between two buildings is a separate point-to-point installation.',
+        heading: 'Access points or mesh Wi-Fi?',
+        body: 'Wired access points connected back to a switch give the most consistent performance and are our first choice where cable can be run. Mesh systems link wirelessly and are useful where cabling is impractical, at the cost of some speed on each wireless hop. Many homes end up with a mix: cabled access points where it is easy, and mesh to reach the rest.',
       },
       {
-        heading: 'Cape Town service area',
-        body: 'On-site Wi-Fi work is focused on the Cape Town metro and the wider Western Cape, including offices, retail, warehouses, and homes. Tell us the suburb and building type when you enquire so we can confirm travel before we book a visit.',
+        heading: 'Equipment we install',
+        body: 'We regularly install and configure Ubiquiti UniFi, Reyee, Ruijie, MikroTik and similar Wi-Fi systems. Equipment can come from our store, or we can check and reuse suitable access points you already own. Linking two separate buildings by radio is a point-to-point wireless installation rather than indoor Wi-Fi.',
+      },
+    ],
+    useCases: {
+      residential: [
+        'Whole-home Wi-Fi for large and double-storey houses.',
+        'Reliable Wi-Fi for a home office and video calls.',
+        'Coverage for the garden, pool area or a cottage.',
+        'Replacing range extenders with access points or mesh.',
+      ],
+      business: [
+        'Office Wi-Fi with separate staff and guest networks.',
+        'Wi-Fi for shops, restaurants and guesthouses.',
+        'Multi-floor or warehouse coverage with roaming between access points.',
+        'Upgrading an older Wi-Fi system to Wi-Fi 6 or Wi-Fi 7.',
+      ],
+    },
+    equipment: [
+      'Ubiquiti UniFi access points and controllers',
+      'Reyee and Ruijie access points',
+      'Mesh Wi-Fi systems',
+      'PoE switches and injectors',
+      'Cat6 cabling for access point drops',
+      'Outdoor-rated access points for gardens and patios',
+    ],
+    steps: [
+      {
+        title: 'Understand the property',
+        description: 'A site visit, or a floor plan and photos, shows us the walls, floors and the rooms where Wi-Fi matters.',
+      },
+      {
+        title: 'Recommend and quote',
+        description: 'We recommend how many access points you need, where they go, and whether they need new cable drops.',
+      },
+      {
+        title: 'Install and configure',
+        description: 'Access points are mounted, cabled or meshed, and configured with sensible channel and power settings.',
+      },
+      {
+        title: 'Test and hand over',
+        description: 'We check coverage in the rooms you use and hand over the Wi-Fi names, passwords and admin access.',
       },
     ],
     pricingNote:
-      'Quotes depend on the number of access points, cabling, and whether we supply the hardware. Send the suburb and a short description of the site and we will quote before any installation starts.',
+      'The cost of a Wi-Fi installation mainly depends on the number of access points, whether new cabling is needed for each one, and whether you buy the equipment through us or already own it. A small home with mesh is a much smaller job than a double-storey house with cabled access points. Tell us your suburb, the size of the property and where the Wi-Fi is weak, and we will quote before any work starts.',
+    disclaimer:
+      'Your internet speed is set by your ISP package. Better Wi-Fi delivers that speed to more of the property but cannot make the internet line itself faster. Fibre installation and activation are handled by your ISP.',
     faqs: [
       {
-        question: 'Do you only install new Wi-Fi equipment?',
+        question: 'Do you install Wi-Fi in homes as well as offices?',
         answer:
-          'No. We can supply new equipment from BretuneTech or work with suitable access points and switches you already have.',
+          'Yes. A large part of our Wi-Fi work is in homes and home offices, as well as offices, shops and guesthouses.',
+      },
+      {
+        question: 'How many access points does my house need?',
+        answer:
+          'It depends on the size, layout and wall construction. A compact single-storey home may need one or two, while large or double-storey homes often need three or more. We confirm the number after seeing the property or a floor plan.',
+      },
+      {
+        question: 'Should I choose mesh or wired access points?',
+        answer:
+          'Wired access points are more consistent and are our first choice where cable can be run. Mesh is useful where cabling is not practical. Many installations combine both.',
+      },
+      {
+        question: 'Do you install UniFi?',
+        answer:
+          'Yes. We install and configure Ubiquiti UniFi access points, as well as Reyee, Ruijie and MikroTik Wi-Fi equipment.',
       },
       {
         question: 'Can you fix Wi-Fi that is already installed?',
         answer:
-          'Yes. We look for dead zones, channel congestion, and controller or router settings that are limiting coverage, then change placement, add access points, or correct the configuration.',
+          'Yes. We look for dead zones, channel congestion and settings that limit coverage, then move access points, add coverage or correct the configuration.',
       },
       {
-        question: 'Do you install Wi-Fi outside Cape Town?',
+        question: 'Do you install Wi-Fi in Fish Hoek and the Southern Peninsula?',
         answer:
-          'On-site installs are centred on Cape Town and the Western Cape. Some configuration can be finished remotely once the hardware is online.',
+          'Yes. We regularly work in Fish Hoek, Sun Valley, Noordhoek, Kommetjie, Ocean View and surrounding areas, as well as the rest of Cape Town.',
       },
     ],
-    whatsappMessage: "Hi BretuneTech! I'd like a quote for a Wi-Fi installation in Cape Town.",
+    whatsappMessage: "Hi BretuneTech! I'd like a quote for a Wi-Fi installation.",
+    coverage:
+      'On-site Wi-Fi installation across Cape Town, with regular work in Fish Hoek, Sun Valley, Noordhoek, Kommetjie, Ocean View, Simon’s Town, Muizenberg and the Southern Suburbs. Remote configuration is available once equipment is online.',
+    areaServed: 'Cape Town, Fish Hoek, Southern Peninsula, Southern Suburbs, Western Cape, South Africa',
     serviceArea:
       'On-site Wi-Fi installation across Cape Town and the Western Cape. Remote configuration is available once the equipment is reachable.',
-    relatedSlugs: ['structured-cabling', 'network-troubleshooting', 'mikrotik-configuration', 'point-to-point-wireless'],
+    relatedSlugs: ['structured-cabling', 'network-installation', 'point-to-point-wireless', 'network-troubleshooting'],
     productLinks: [
       { href: '/products/category/wifi', label: 'Wi-Fi routers, mesh systems and access points' },
-      { href: '/products/category/networking', label: 'Switches, routers and PoE equipment' },
+      { href: '/products?search=unifi', label: 'Ubiquiti UniFi access points' },
+      { href: '/products?search=mesh', label: 'Mesh Wi-Fi systems' },
+      { href: '/products?search=poe%20switch', label: 'PoE switches for access points' },
     ],
   }),
   landing('network-installation', {
-    title: 'Network Installation & Cabling Cape Town',
+    title: 'Home & Office Network Installation Cape Town',
     metaDescription:
-      'Professional network installation, structured cabling, router setup and WiFi extension in Cape Town. Get a quote from Bretune Technologies.',
+      'Home and office network installation in Cape Town: routers, switches, Wi-Fi and cabling installed, configured and tested once your internet line is live. Request a quote.',
     keywords: [
-      'Network installation Cape Town',
-      'Structured cabling Cape Town',
-      'Ethernet cabling installation',
-      'Network setup Cape Town',
-      'Router installation',
-      'WiFi network extension',
-      'Office network installation',
+      'network installation Cape Town',
+      'business network installation',
+      'office network installation',
+      'home network installation',
+      'network configuration',
+      'network infrastructure installation',
     ],
-    h1: 'Network Installation & Structured Cabling in Cape Town',
+    h1: 'Network Installation in Cape Town for Homes and Offices',
     intro:
-      'Professional network installation, structured cabling and WiFi solutions for homes and businesses across Cape Town.',
-    paragraphs: [
-      'At Bretune Technologies, we help customers get the most out of their existing fibre or internet connections.',
-      'Once the internet service provider has installed and activated the connection, we handle the internal networking, cabling, WiFi distribution and equipment configuration required to connect the property.',
+      'We take your working internet connection and turn it into a complete, reliable network: router, switches, Wi-Fi and cabling installed, configured and tested together, so every room and device that needs a connection gets one.',
+    paragraphs: [],
+    problems: [
+      'The ISP router works, but Wi-Fi does not reach the whole property.',
+      'A new office needs a router, switch, Wi-Fi and network points set up from scratch.',
+      'Staff, guests and cameras all share one flat network.',
+      'Equipment was added over time and nobody is sure how it is configured.',
+      'An outbuilding or second floor has no reliable connection.',
     ],
     sections: [
       {
+        heading: 'What network installation includes',
+        body: 'A network installation covers everything between your fibre or LTE connection and your devices. Depending on the site, that is a router or firewall, one or more switches, Wi-Fi access points, and any cabling needed to connect them. We configure the equipment as one system, test it, and hand over the admin details and a short description of how it is set up.',
+      },
+      {
+        heading: 'Network installation vs structured cabling',
+        body: 'Structured cabling is only the physical cable, outlets and patch panels. Network installation is the full working network. Many jobs include both. If you only need new data points or a cabinet tidied, our structured cabling service is the better fit.',
+      },
+      {
         heading: 'After your internet connection is active',
-        body: 'Once the internet service provider has installed and activated the connection, we handle the internal networking, cabling, WiFi distribution and equipment configuration required to connect the property.',
+        body: 'We start once your internet service provider has installed and activated the line. We connect our equipment to the fibre ONT or ISP router and configure it from there. Fibre installation and activation are not part of this service.',
       },
     ],
     offerings: [
       {
-        title: 'Network Installation & Configuration',
-        description:
-          'Installation and configuration of routers, network switches and wireless access points for homes and businesses.',
+        title: 'Router and firewall setup',
+        description: 'Installation and configuration of routers, including MikroTik, with sensible firewall rules and, where needed, LTE or second-line failover.',
       },
       {
-        title: 'Structured Network Cabling',
-        description:
-          'Professional Ethernet cabling, including cable routing, network points, termination, testing and labelling.',
+        title: 'Switches and PoE',
+        description: 'Managed or unmanaged switches sized for your devices, including PoE for access points and IP cameras.',
       },
       {
-        title: 'WiFi Coverage & Extension',
-        description:
-          'Extend existing internet connectivity to additional rooms, buildings and outdoor areas using access points, mesh systems and point-to-point wireless links.',
+        title: 'Wi-Fi distribution',
+        description: 'Access points or mesh systems placed for coverage, with staff and guest networks separated where required.',
       },
       {
-        title: 'Fibre Router & ONT Integration',
-        description:
-          'Connect and configure internal networking equipment to work with an existing fibre ONT or ISP router.',
+        title: 'Cabling where it is needed',
+        description: 'Network points and access point drops installed as part of the job, or quoted through our structured cabling service.',
       },
       {
-        title: 'Network Upgrades & Troubleshooting',
-        description:
-          'Diagnose connectivity problems, upgrade networking equipment and improve existing network performance.',
+        title: 'Network segmentation',
+        description: 'VLANs that keep guest Wi-Fi, cameras and staff devices apart on business networks.',
+      },
+      {
+        title: 'Upgrades and clean-ups',
+        description: 'Replacing or reconfiguring existing equipment, documenting what is there, and fixing settings that limit performance.',
       },
     ],
-    audiencePoints: [
-      'Homeowners requiring improved WiFi coverage.',
-      'Businesses installing or upgrading office networks.',
-      'Properties requiring additional Ethernet network points.',
-      'Customers extending internet connectivity to outbuildings.',
-      'Offices requiring router and switch configuration.',
+    useCases: {
+      residential: [
+        'Whole-home network for a large or double-storey house.',
+        'Home office with a wired desk and reliable video calls.',
+        'Connecting a cottage, garage or garden office.',
+        'Separating smart-home and camera devices from family devices.',
+      ],
+      business: [
+        'Network setup for a new or relocated office.',
+        'Small business router, switch and Wi-Fi upgrade.',
+        'Guest Wi-Fi for shops, guesthouses and waiting areas.',
+        'Failover between fibre and LTE for teams that cannot go offline.',
+      ],
+    },
+    equipment: [
+      'MikroTik, Ubiquiti UniFi, Reyee and Ruijie routers and switches',
+      'Wi-Fi access points and mesh systems',
+      'PoE switches and injectors',
+      'Network cabinets and patch panels',
+      'Cat6 cabling and network points',
+      'LTE routers for failover',
     ],
     steps: [
       {
-        title: 'Site Assessment',
-        description: 'Assess existing connectivity and network requirements.',
+        title: 'Site assessment',
+        description: 'We check the internet connection, the layout of the property and which devices and rooms need connecting.',
       },
       {
-        title: 'Network Planning',
-        description: 'Recommend appropriate equipment and network design.',
+        title: 'Network plan and quote',
+        description: 'We recommend the equipment and cabling and quote before any work starts.',
       },
       {
-        title: 'Installation & Configuration',
-        description: 'Install and configure network equipment and cabling.',
+        title: 'Installation and configuration',
+        description: 'Equipment is installed and configured as one network, including any cabling in the scope.',
       },
       {
-        title: 'Testing & Handover',
-        description: 'Verify connectivity, network performance and WiFi coverage.',
+        title: 'Testing and handover',
+        description: 'We test connectivity, Wi-Fi coverage and speed in the areas that matter and hand over admin access.',
       },
     ],
     coverage:
-      'Cape Town and surrounding areas, including Fish Hoek, Sun Valley, Ocean View, Noordhoek and Kommetjie.',
+      'On-site across Cape Town, with regular work in Fish Hoek, Sun Valley, Ocean View, Noordhoek, Kommetjie and the Southern Suburbs. Remote configuration support is available nationwide once equipment is online.',
     areaServed:
-      'Cape Town, Fish Hoek, Sun Valley, Ocean View, Noordhoek, Kommetjie, Western Cape, South Africa',
+      'Cape Town, Fish Hoek, Sun Valley, Ocean View, Noordhoek, Kommetjie, Southern Suburbs, Western Cape, South Africa',
     disclaimer:
-      'Bretune Technologies does not install fibre infrastructure or activate fibre lines. These services are handled by the relevant infrastructure provider or internet service provider. Our work focuses on internal networking, structured cabling, WiFi distribution and connectivity improvements.',
+      'Bretune Technologies does not install fibre infrastructure or activate fibre lines. These services are handled by the relevant infrastructure provider or internet service provider. Our work focuses on internal networking, cabling, Wi-Fi distribution and equipment configuration.',
     pricingNote:
-      'Quotes follow a site assessment and depend on cable runs, network points and the equipment required. Tell us your suburb and what needs connecting, and we will price the work before we start.',
+      'Every network is different, so we quote after a short site assessment or a description with photos. The main cost drivers are the size of the property, the number of access points and network points, and whether you supply equipment or buy it through us. You will have a written quote before work starts.',
     faqs: [
       {
         question: 'Do you install the fibre line or activate the connection?',
         answer:
-          'No. Fibre infrastructure, splicing and line activation are handled by the infrastructure provider or your internet service provider. Bretune Technologies starts after that connection is installed and activated.',
+          'No. Fibre infrastructure, splicing and line activation are handled by the infrastructure provider or your internet service provider. We start after that connection is installed and activated.',
       },
       {
-        question: 'Can you connect our network to an existing fibre ONT?',
+        question: 'What is the difference between network installation and structured cabling?',
+        answer:
+          'Structured cabling is the physical cable and outlets. Network installation is the complete working network: router, switches, Wi-Fi and any cabling, configured and tested together.',
+      },
+      {
+        question: 'Can you connect our network to an existing fibre ONT or ISP router?',
         answer:
           'Yes. We connect and configure routers, switches and access points so they work with an existing fibre ONT or ISP router.',
       },
       {
-        question: 'Do you install Ethernet network points?',
+        question: 'Do you install home networks as well as office networks?',
         answer:
-          'Yes. We route, terminate, test and label Ethernet cabling for homes, offices and outbuildings.',
+          'Yes. We install networks for homes, home offices and small to medium businesses.',
+      },
+      {
+        question: 'Can I use equipment I already have?',
+        answer:
+          'Often, yes. We check whether existing routers, switches and access points are suitable and only recommend replacing what limits the network.',
       },
     ],
-    whatsappMessage:
-      "Hi BretuneTech! I'd like a quote for network installation and structured cabling in Cape Town.",
+    whatsappMessage: "Hi BretuneTech! I'd like a quote for a network installation in Cape Town.",
     serviceArea:
       'On-site network installation across Cape Town and the Western Cape. Remote support is available nationwide.',
-    relatedSlugs: ['structured-cabling', 'mikrotik-configuration', 'wifi-installations', 'point-to-point-wireless'],
-    productLinks: [{ href: '/products/category/networking', label: 'Routers, switches and network infrastructure' }],
+    relatedSlugs: ['structured-cabling', 'wifi-installations', 'mikrotik-configuration', 'point-to-point-wireless'],
+    productLinks: [
+      { href: '/products/category/networking', label: 'Routers, switches and network infrastructure' },
+      { href: '/products?search=poe%20switch', label: 'PoE switches' },
+      { href: '/brands/mikrotik', label: 'MikroTik routers and switches' },
+    ],
   }),
   landing('cctv-setup', {
-    title: 'CCTV Installation Cape Town',
+    title: 'CCTV & IP Camera Installation Cape Town',
     metaDescription:
-      'CCTV installation in Cape Town for shops, yards, and offices. Camera planning, NVR setup, and remote viewing. Request a site quote from BretuneTech.',
-    h1: 'CCTV Installation in Cape Town',
+      'CCTV and IP camera installation in Cape Town and Fish Hoek for homes and businesses. Camera planning, NVR setup, cabling and phone viewing. Request a quote.',
+    keywords: [
+      'CCTV installation Cape Town',
+      'CCTV installation Fish Hoek',
+      'home security camera installation',
+      'IP camera installation',
+      'CCTV system upgrades',
+    ],
+    h1: 'CCTV & IP Camera Installation in Cape Town',
     intro:
-      'We plan cameras around the areas you need to review — entrances, tills, yards, and blind spots — and set up recording you can actually open later.',
+      'We plan cameras around the areas you actually need to review, such as gates, driveways, entrances, tills and yards, and set up recording you can open and export on your phone.',
     paragraphs: [],
+    problems: [
+      'Existing cameras give blurry or unusable footage at night.',
+      'An old analogue DVR system needs upgrading to IP cameras.',
+      'Footage is overwritten before anyone notices an incident.',
+      'Remote viewing on the phone stopped working or was never set up.',
+      'Blind spots at gates, side passages or parking areas.',
+    ],
     sections: [
       {
         heading: 'Cameras, recorders and storage',
-        body: 'After a walkthrough we propose camera positions and whether each view needs a turret, bullet, or another form factor already in our CCTV range. We install the NVR or recorder, create user accounts, and size the hard drive discussion around how many days of footage you want to keep. Retention depends on camera count, resolution, and disk size, which we explain in the quote.',
+        body: 'After a walkthrough we propose camera positions and the type of camera for each view, such as turret, bullet or dome. We install the NVR, create user accounts and size the hard drive around how many days of footage you want to keep. Retention depends on camera count, resolution and disk size, which we explain in the quote.',
       },
       {
-        heading: 'Cabling and remote viewing',
-        body: 'Cameras are cabled and powered as part of the install, usually over PoE. We set up phone or computer viewing and show your team how to export a clip. We do not leave a recorder open to the internet without access controls. New copper runs for cameras can be included with structured cabling when the building does not already have them.',
+        heading: 'Cabling, PoE and remote viewing',
+        body: 'IP cameras are usually cabled and powered over a single network cable using PoE. We set up phone or computer viewing and show you how to find and export a clip. We do not leave a recorder open to the internet without access controls. New camera cabling can be quoted together with structured cabling where the building needs it.',
+      },
+    ],
+    useCases: {
+      residential: [
+        'Cameras covering gates, driveways and entrances.',
+        'Upgrading an old DVR system to IP cameras.',
+        'Phone viewing for homeowners and family members.',
+      ],
+      business: [
+        'Shop floor, till and entrance cameras.',
+        'Yard, warehouse and parking area coverage.',
+        'Camera systems for offices and multi-branch businesses.',
+      ],
+    },
+    equipment: [
+      'Hikvision IP cameras (turret, bullet and dome)',
+      'Network video recorders (NVRs) and surveillance hard drives',
+      'PoE switches',
+      'Cat6 cabling and weatherproof junction boxes',
+    ],
+    steps: [
+      {
+        title: 'Walkthrough',
+        description: 'We look at what you need to see and where cameras and the recorder can be mounted and cabled.',
       },
       {
-        heading: 'Cape Town properties',
-        body: 'On-site CCTV work covers shops, offices, homes, and yards in Cape Town and the Western Cape. Multi-branch sites can reuse the same layout notes so each premises is familiar to the people who review footage.',
+        title: 'Camera plan and quote',
+        description: 'The quote lists each camera, the recorder, storage and cabling.',
+      },
+      {
+        title: 'Install and configure',
+        description: 'Cameras are mounted, cabled and added to the recorder with motion settings and user accounts.',
+      },
+      {
+        title: 'Handover',
+        description: 'We set up phone viewing and show you how to review and export footage.',
       },
     ],
     pricingNote:
-      'A small camera-and-NVR install is quoted as one scope. Larger sites are quoted per camera plus the cabling the building needs. Share the suburb and property type when you enquire.',
+      'A small camera-and-NVR installation is quoted as one scope. Larger sites are quoted per camera plus the cabling the building needs. The main cost drivers are the number of cameras, cable route lengths and recording storage. Share the suburb and property type when you enquire.',
     faqs: [
       {
         question: 'Can I view the cameras on my phone?',
-        answer:
-          'Yes. We set up remote viewing and walk you through the app during handover.',
+        answer: 'Yes. We set up remote viewing and walk you through the app during handover.',
       },
       {
         question: 'How long is footage kept?',
         answer:
-          'That depends on how many cameras you record, the resolution, and the disk installed. We state the expected retention in the quote instead of guessing a number of days up front.',
+          'That depends on how many cameras you record, the resolution and the disk installed. We state the expected retention in the quote instead of guessing a number of days up front.',
+      },
+      {
+        question: 'Can you upgrade my old CCTV system?',
+        answer:
+          'Yes. We can replace an older DVR system with IP cameras and an NVR, reusing cable routes where they are suitable.',
       },
       {
         question: 'Which CCTV brands do you install?',
         answer:
-          'Our catalogue focus is Hikvision cameras, NVRs, and related accessories. We confirm the exact models in the quote.',
+          'Our catalogue focus is Hikvision cameras, NVRs and related accessories. We confirm the exact models in the quote.',
+      },
+      {
+        question: 'Do you install CCTV in Fish Hoek and the Southern Peninsula?',
+        answer:
+          'Yes. We install CCTV in Fish Hoek, Sun Valley, Noordhoek, Kommetjie and the rest of Cape Town.',
       },
     ],
-    whatsappMessage: "Hi BretuneTech! I'd like a quote for a CCTV installation in Cape Town.",
+    whatsappMessage: "Hi BretuneTech! I'd like a quote for a CCTV installation.",
+    coverage:
+      'On-site CCTV installation across Cape Town, with regular work in Fish Hoek, the Southern Peninsula and the Southern Suburbs.',
+    areaServed: 'Cape Town, Fish Hoek, Southern Peninsula, Southern Suburbs, Western Cape, South Africa',
     serviceArea: 'On-site CCTV installation across Cape Town and the Western Cape.',
-    relatedSlugs: ['structured-cabling', 'wifi-installations', 'network-troubleshooting'],
+    relatedSlugs: ['structured-cabling', 'network-installation', 'wifi-installations', 'network-troubleshooting'],
     productLinks: [
       { href: '/products/category/cctv-security', label: 'CCTV cameras, NVRs and security hardware' },
+      { href: '/brands/hikvision', label: 'Hikvision cameras and recorders' },
+      { href: '/products?search=poe%20switch', label: 'PoE switches for IP cameras' },
     ],
   }),
   landing('mikrotik-configuration', {
@@ -384,50 +567,160 @@ export const serviceLandings: ServiceLanding[] = [
     productLinks: [{ href: '/products/category/networking', label: 'Switches, routers and networking equipment' }],
   }),
   landing('structured-cabling', {
-    title: 'Structured Cabling Cape Town',
+    title: 'Structured Cabling & Network Cabling Cape Town',
     metaDescription:
-      'Structured cabling in Cape Town for offices, shops, and homes. CAT6 drops, patch panels, cabinets, and labelled outlets. Quote before any cable is pulled.',
-    h1: 'Structured Cabling in Cape Town',
+      'Professional Cat6 network cabling, Ethernet points, patch panels and office network installations in Cape Town. Request a quote from BretuneTech.',
+    keywords: [
+      'structured cabling Cape Town',
+      'network cabling Cape Town',
+      'Cat6 installation Cape Town',
+      'Ethernet cable installation',
+      'office network cabling',
+      'data point installation',
+      'network cabinet installation',
+      'Krone patch panel installation',
+    ],
+    h1: 'Structured Cabling & Network Cabling in Cape Town',
     intro:
-      'We install copper cabling that ends on a labelled patch panel, so desks, access points, and cameras have a permanent outlet instead of loose leads.',
+      'We install Cat6 network cabling that runs from each desk, access point or camera back to a labelled patch panel, so every device has a permanent, tested Ethernet point instead of loose patch leads.',
     paragraphs: [],
+    problems: [
+      'Wi-Fi is being used for desks, TVs or PCs that would be faster and more stable on a cable.',
+      'Long patch leads run across floors, under doors or along skirting.',
+      'Nobody knows which wall point connects to which switch port.',
+      'New access points or cameras need power and data where there is no outlet yet.',
+      'An office move or refit needs new data points before staff arrive.',
+    ],
     sections: [
       {
-        heading: 'What structured cabling covers',
-        body: 'The work includes route planning, cable pulling, terminations, patch panels, cabinet or rack dressing, and a simple port map. We test the runs we install and label both ends. Fibre ISP handoffs and internal fibre backbones are quoted separately as fibre installation.',
+        heading: 'What is structured cabling?',
+        body: 'Structured cabling is the permanent copper network inside a building: cable runs in walls, ceilings or trunking that end on wall boxes at one side and a patch panel (keystone or Krone LSA) at the other. Switches, routers and access points then plug into that cabling. Because every run is labelled and terminated the same way, moving a desk or adding a device becomes a patch-lead change rather than a new cable pull.',
       },
       {
-        heading: 'Where the cables go',
-        body: 'Typical drops serve desks, wireless access points, till points, and CCTV cameras. If you are also installing Wi-Fi or cameras, we can coordinate the cabling with that scope so the outlets land where the equipment will actually be mounted.',
+        heading: 'Structured cabling vs network installation',
+        body: 'This page covers the physical cabling only: routes, cable, outlets, patch panels and cabinets. If you also need routers, switches and Wi-Fi configured on top of that cabling, see our network installation service, which can include cabling as one part of a complete working network. Fibre lines from your ISP are installed and activated by the infrastructure provider, not by BretuneTech.',
       },
       {
-        heading: 'Cape Town service area',
-        body: 'On-site cabling is focused on Cape Town and the Western Cape. Photos of the ceiling, cabinet, and destination rooms make the quote more accurate.',
+        heading: 'Cat6 and Cat6a cabling',
+        body: 'Most homes and offices we cable use Cat6, which comfortably supports gigabit Ethernet and PoE for access points and IP cameras. Cat6a is worth considering where you want 10 Gb/s runs closer to the full channel length or where cable bundles are large. We recommend the category in the quote based on the run lengths and the equipment the points will serve.',
+      },
+    ],
+    offerings: [
+      {
+        title: 'Data point (Ethernet point) installation',
+        description: 'New network points for desks, TVs, PCs, printers and point-of-sale, terminated on wall boxes or floor boxes.',
+      },
+      {
+        title: 'Access point and camera drops',
+        description: 'Ceiling and wall runs for Wi-Fi access points and IP cameras, ready for PoE from a switch.',
+      },
+      {
+        title: 'Patch panels and network cabinets',
+        description: 'Wall-mount cabinets, patch panels and cable management so the switch, router and cabling sit in one tidy place.',
+      },
+      {
+        title: 'Testing, labelling and port map',
+        description: 'Each run we install is tested and labelled at both ends, and you receive a simple list of which point goes to which port.',
+      },
+      {
+        title: 'Garden office and outbuilding links',
+        description: 'Ethernet runs to garden offices, cottages and outbuildings where a cable route is practical. Where it is not, a point-to-point wireless link may be the better option.',
+      },
+    ],
+    useCases: {
+      residential: [
+        'Wired points for a home office, TV or gaming console.',
+        'Ceiling drops for Wi-Fi access points in a multi-room or double-storey house.',
+        'Cabling to a garden office or cottage.',
+        'Camera cabling for a home CCTV upgrade.',
+      ],
+      business: [
+        'Desk points and a patch panel for a small or medium office.',
+        'Cabling for an office move, refit or expansion.',
+        'Till, printer and camera points for shops and showrooms.',
+        'Cabinet clean-up and re-patching of an existing installation.',
+      ],
+    },
+    equipment: [
+      'Cat6 or Cat6a UTP cable',
+      'RJ45 keystone jacks and wall or floor boxes',
+      'Krone (LSA) patch panels and connectors',
+      'Patch panels and patch leads',
+      'Wall-mount network cabinets and cable management',
+      'PoE switches for access points and cameras',
+      'Trunking or conduit where cable cannot be concealed',
+    ],
+    steps: [
+      {
+        title: 'Site visit or photos',
+        description: 'We look at where the points must go, the ceiling and wall routes, and where the cabinet or router sits.',
+      },
+      {
+        title: 'Written quote',
+        description: 'The quote lists the number of points, cable category, cabinet or patch panel, and any trunking.',
+      },
+      {
+        title: 'Install and terminate',
+        description: 'Cable is routed, terminated at both ends and dressed into the patch panel or cabinet.',
+      },
+      {
+        title: 'Test, label and hand over',
+        description: 'We test each run we installed, label both ends and hand over the port list.',
       },
     ],
     pricingNote:
-      'Quotes follow the number of outlets, the route, and whether a cabinet or patch panel is required. We confirm the price before drilling or pulling cable.',
+      'Cabling is priced per job, not from a fixed list, because the cost mainly depends on the number of points, the length and difficulty of each route (open ceiling, concrete, double storey), and whether a cabinet and patch panel are needed. Send photos and the number of points you need and we will quote before any cable is pulled.',
+    disclaimer:
+      'BretuneTech installs copper network cabling inside the property. Fibre lines, fibre splicing and line activation are handled by the infrastructure provider or your internet service provider. We do not install electrical wiring.',
     faqs: [
       {
-        question: 'Do you install fibre as well as copper?',
+        question: 'What is the difference between structured cabling and network installation?',
         answer:
-          'Copper structured cabling is this service. Fibre routes are scoped on the fibre installation page so each job stays clear.',
+          'Structured cabling is the physical cable, outlets and patch panels. Network installation is the complete working network, which can include cabling plus the router, switches and Wi-Fi configured and tested.',
       },
       {
-        question: 'Will the outlets be labelled?',
+        question: 'Should I use Cat6 or Cat6a?',
         answer:
-          'Yes. We label both ends and leave a port list so the next change does not depend on guessing.',
+          'Cat6 suits most homes and offices and supports gigabit Ethernet and PoE. Cat6a is useful for longer 10 Gb/s runs and large cable bundles. We recommend one in the quote based on your runs and equipment.',
+      },
+      {
+        question: 'Do you install Krone patch panels and connectors?',
+        answer:
+          'Yes. We install Krone (LSA) patch panels and connectors as part of our cabling work. If your project specifies a manufacturer-certified installation or extended system warranty, mention it when you enquire so we can confirm exactly what applies before quoting.',
+      },
+      {
+        question: 'Can you add network points to an existing building?',
+        answer:
+          'Yes. Most of our cabling work is in occupied homes and offices. Routes depend on ceiling access and wall construction, which is why we ask for photos or a site visit before quoting.',
+      },
+      {
+        question: 'Will the network points be labelled and tested?',
+        answer:
+          'Yes. We test the runs we install, label both ends and leave a port list so later changes do not depend on guessing.',
       },
       {
         question: 'Can cabling be combined with Wi-Fi or CCTV?',
         answer:
-          'Yes. New access-point and camera positions often need new drops. We can quote those outlets with the installation they serve.',
+          'Yes. New access point and camera positions usually need new cable drops. We quote those points together with the installation they serve.',
+      },
+      {
+        question: 'Do you install fibre lines?',
+        answer:
+          'No. Fibre infrastructure and activation are handled by the fibre network operator or your ISP. We work on the internal network after the connection is live.',
       },
     ],
-    whatsappMessage: "Hi BretuneTech! I'd like a quote for structured cabling in Cape Town.",
+    whatsappMessage: "Hi BretuneTech! I'd like a quote for network cabling / data points in Cape Town.",
+    coverage:
+      'On-site cabling across Cape Town, with regular work in the Southern Peninsula (Fish Hoek, Sun Valley, Noordhoek, Kommetjie, Ocean View, Simon’s Town, Muizenberg) and the Southern Suburbs.',
+    areaServed: 'Cape Town, Fish Hoek, Southern Peninsula, Southern Suburbs, Western Cape, South Africa',
     serviceArea: 'On-site structured cabling across Cape Town and the Western Cape.',
-    relatedSlugs: ['wifi-installations', 'cctv-setup', 'network-installation', 'network-troubleshooting'],
-    productLinks: [{ href: '/products/category/networking', label: 'Switches, cabinets and networking hardware' }],
+    relatedSlugs: ['network-installation', 'wifi-installations', 'cctv-setup', 'point-to-point-wireless'],
+    productLinks: [
+      { href: '/products?search=cat6', label: 'Cat6 cable, keystones and patch leads' },
+      { href: '/products?search=patch%20panel', label: 'Patch panels' },
+      { href: '/products?search=cabinet', label: 'Network cabinets and racks' },
+      { href: '/products?search=poe%20switch', label: 'PoE switches for access points and cameras' },
+    ],
   }),
   landing('point-to-point-wireless', {
     title: 'Point-to-Point Wireless Installation Cape Town',

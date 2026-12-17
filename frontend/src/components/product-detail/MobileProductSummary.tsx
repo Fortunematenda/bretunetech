@@ -113,9 +113,10 @@ export default function MobileProductSummary({
         )}
       </div>
 
-      <h1 className="text-[1.125rem] font-bold leading-snug text-slate-900">
+      {/* The desktop summary renders the page's <h1>; this mobile copy keeps heading semantics for assistive tech without a second <h1> tag. */}
+      <p role="heading" aria-level={1} className="text-[1.125rem] font-bold leading-snug text-slate-900">
         {product.name}
-      </h1>
+      </p>
 
       {product.brand?.name && (
         <div className="text-sm">

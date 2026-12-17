@@ -2,27 +2,60 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MapPin, MessageCircle, FileText, Phone } from 'lucide-react';
 import { brand } from '@/lib/brand';
-import { generateBreadcrumbSchema, generatePageMetadata } from '@/lib/seo';
+import { generateBreadcrumbSchema, generateFAQSchema, generatePageMetadata } from '@/lib/seo';
 import { serviceLandings } from '@/lib/service-landings';
 import { TrackedPhoneLink, TrackedWhatsAppLink } from '@/components/analytics/TrackedLinks';
 
 export const metadata: Metadata = generatePageMetadata({
-  title: 'Network Services in Cape Town',
+  title: 'Network, Wi-Fi & CCTV Installers in Cape Town',
   description:
-    'BretuneTech on-site network services across Cape Town and the Western Cape — Wi-Fi, network installation, structured cabling, CCTV, MikroTik, point-to-point wireless, and troubleshooting. Remote support nationwide.',
+    'On-site Wi-Fi, network cabling, network installation and CCTV across Cape Town and the Southern Peninsula, including Fish Hoek, Noordhoek and Kommetjie. Products delivered nationwide.',
   path: '/services/areas/cape-town',
 });
 
-const suburbs = [
-  'Cape Town CBD',
-  'Sea Point & Atlantic Seaboard',
-  'Southern Suburbs (Claremont, Rondebosch, Wynberg)',
-  'Northern Suburbs (Bellville, Durbanville, Brackenfell)',
-  'Century City & surrounds',
-  'Stellenbosch & Somerset West (by arrangement)',
-  'Industrial nodes (Epping, Montague Gardens, Airport Industria)',
-  'Fish Hoek, Sun Valley and Ocean View',
-  'Noordhoek and Kommetjie',
+const areaGroups: { name: string; areas: string[] }[] = [
+  {
+    name: 'Southern Peninsula',
+    areas: ['Fish Hoek', 'Sun Valley', 'Ocean View', 'Noordhoek', 'Kommetjie', 'Simon’s Town', 'Muizenberg'],
+  },
+  {
+    name: 'Southern Suburbs',
+    areas: ['Kirstenhof', 'Tokai', 'Claremont', 'Rondebosch', 'Wynberg'],
+  },
+  {
+    name: 'Wider Cape Town (by arrangement)',
+    areas: [
+      'Cape Town CBD',
+      'Sea Point & Atlantic Seaboard',
+      'Century City',
+      'Northern Suburbs (Bellville, Durbanville, Brackenfell)',
+      'Industrial nodes (Epping, Montague Gardens, Airport Industria)',
+      'Stellenbosch & Somerset West',
+    ],
+  },
+];
+
+const faqs = [
+  {
+    question: 'Which areas do you cover for on-site installations?',
+    answer:
+      'Most of our on-site work is in the Southern Peninsula (Fish Hoek, Sun Valley, Ocean View, Noordhoek, Kommetjie, Simon’s Town, Muizenberg) and the Southern Suburbs. We also work across the rest of Cape Town by arrangement, with any travel cost shown in the quote.',
+  },
+  {
+    question: 'Do you have a shop I can visit?',
+    answer:
+      'No. BretuneTech is a service-area business and online store, so there is no walk-in shop. Book a site visit or order online and we deliver.',
+  },
+  {
+    question: 'Can I order products if I am outside Cape Town?',
+    answer:
+      'Yes. Products from our online store are delivered across South Africa. On-site installation is limited to the Cape Town area.',
+  },
+  {
+    question: 'Do you offer support outside Cape Town?',
+    answer:
+      'Where equipment can be reached remotely, we can help with configuration and troubleshooting anywhere in South Africa. Faults that need hands on site are limited to the Cape Town area.',
+  },
 ];
 
 export default function CapeTownServiceAreaPage() {
@@ -38,45 +71,66 @@ export default function CapeTownServiceAreaPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(generateFAQSchema(faqs)) }}
+      />
 
       <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#003d7a]/10 border border-[#003d7a]/20 rounded-full text-sm text-[#003d7a] font-semibold mb-4">
         <MapPin className="w-4 h-4" /> Service area
       </div>
       <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">
-        Network Services in Cape Town
+        Network, Wi-Fi &amp; CCTV Installation in Cape Town
       </h1>
       <p className="text-gray-600 text-base sm:text-lg mb-8">
-        BretuneTech is based in {brand.location}. We provide on-site installations and diagnostics across
-        the Cape Town metro and wider Western Cape, with remote support available nationwide.
+        BretuneTech is based in {brand.location} and installs networks, Wi-Fi and CCTV on site across Cape Town,
+        with most of our work in the Southern Peninsula and Southern Suburbs.
       </p>
 
-      <section className="mb-10 space-y-4 text-sm sm:text-base text-gray-600">
-        <p>
-          Response expectations depend on suburb, job type, and parts availability. Same-week visits are
-          common for Cape Town metro surveys and small installs when diaries allow; larger projects are
+      <section className="mb-10">
+        <h2 className="text-xl font-bold text-gray-900 mb-3">What we offer, and where</h2>
+        <div className="grid sm:grid-cols-3 gap-3 text-sm">
+          <div className="rounded-xl border border-gray-200 bg-white p-4">
+            <h3 className="font-bold text-gray-900 mb-1">On-site installation</h3>
+            <p className="text-gray-600">Wi-Fi, cabling, network installation and CCTV in Cape Town, mainly the Southern Peninsula and Southern Suburbs.</p>
+          </div>
+          <div className="rounded-xl border border-gray-200 bg-white p-4">
+            <h3 className="font-bold text-gray-900 mb-1">Nationwide delivery</h3>
+            <p className="text-gray-600">Networking, Wi-Fi and CCTV products from our online store, delivered across South Africa.</p>
+          </div>
+          <div className="rounded-xl border border-gray-200 bg-white p-4">
+            <h3 className="font-bold text-gray-900 mb-1">Remote support</h3>
+            <p className="text-gray-600">Configuration and troubleshooting anywhere in South Africa when the equipment can be reached remotely.</p>
+          </div>
+        </div>
+        <p className="mt-4 text-sm text-gray-600">
+          We do not have a walk-in shop. Contact us by phone, email or WhatsApp to book a site visit. Larger projects are
           scheduled after a written scope and quote.
-        </p>
-        <p>
-          We do not publish a street-level storefront address for walk-ins. Contact us by phone, email, or
-          WhatsApp to book a site visit. Product orders ship across South Africa from our ecommerce store.
         </p>
       </section>
 
       <section className="mb-10">
-        <h2 className="text-xl font-bold text-gray-900 mb-3">Areas we commonly serve</h2>
-        <ul className="grid sm:grid-cols-2 gap-2">
-          {suburbs.map((name) => (
-            <li
-              key={name}
-              className="flex items-start gap-2 text-sm text-gray-700 rounded-lg border border-gray-200 bg-white px-3 py-2"
-            >
-              <MapPin className="w-3.5 h-3.5 text-[#003d7a] mt-0.5 shrink-0" />
-              {name}
-            </li>
+        <h2 className="text-xl font-bold text-gray-900 mb-3">Areas we serve</h2>
+        <div className="space-y-4">
+          {areaGroups.map((group) => (
+            <div key={group.name}>
+              <h3 className="text-sm font-bold text-gray-900 mb-2">{group.name}</h3>
+              <ul className="flex flex-wrap gap-2">
+                {group.areas.map((name) => (
+                  <li
+                    key={name}
+                    className="flex items-center gap-1.5 text-sm text-gray-700 rounded-lg border border-gray-200 bg-white px-3 py-1.5"
+                  >
+                    <MapPin className="w-3.5 h-3.5 text-[#003d7a] shrink-0" />
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
         <p className="text-xs text-gray-500 mt-3">
-          Outside these nodes we still quote — travel time is included transparently before you accept.
+          Outside these areas we still quote, and any travel cost is shown before you accept.
         </p>
       </section>
 
@@ -94,6 +148,18 @@ export default function CapeTownServiceAreaPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="text-xl font-bold text-gray-900 mb-4">Frequently asked questions</h2>
+        <div className="space-y-3">
+          {faqs.map((faq) => (
+            <details key={faq.question} className="rounded-xl border border-gray-200 bg-white">
+              <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-gray-900">{faq.question}</summary>
+              <p className="px-4 pb-4 text-sm text-gray-600">{faq.answer}</p>
+            </details>
+          ))}
+        </div>
       </section>
 
       <div className="rounded-2xl bg-[#003d7a] p-6 text-white">

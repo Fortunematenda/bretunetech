@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ShoppingCart, ChevronRight, ArrowRight, Check, Flame, Wrench, MessageCircle, Truck, ShieldCheck, Headphones, Wifi, Router, RadioTower, Server, Network, Cctv, Zap, HardDrive, Cable, Laptop, Package } from 'lucide-react';
+import { ShoppingCart, ChevronRight, ArrowRight, Check, Flame, Wrench, MessageCircle, Truck, ShieldCheck, Headphones } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import { productsApi } from '@/lib/api';
 import { useCartStore } from '@/store/cart-store';
@@ -26,30 +26,6 @@ interface Props {
   categories: Category[];
   brands: Brand[];
   featuredProducts: FeaturedProduct[];
-}
-
-/* --- Category icon map --- */
-type CatIcon = { Icon: React.ComponentType<{ className?: string }>; tint: string };
-function getCatIcon(slug: string, name: string): CatIcon {
-  const t = `${slug} ${name}`.toLowerCase();
-  if (t.includes('wifi') || t.includes('wireless')) return { Icon: Wifi, tint: 'bg-blue-50 text-blue-600' };
-  if (t.includes('router')) return { Icon: Router, tint: 'bg-blue-50 text-blue-600' };
-  if (t.includes('access-point') || t.includes('access point')) return { Icon: RadioTower, tint: 'bg-cyan-50 text-cyan-600' };
-  if (t.includes('switch')) return { Icon: Server, tint: 'bg-teal-50 text-teal-600' };
-  if (t.includes('network')) return { Icon: Network, tint: 'bg-indigo-50 text-indigo-600' };
-  if (t.includes('cctv') || t.includes('camera') || t.includes('surveillance')) return { Icon: Cctv, tint: 'bg-violet-50 text-violet-600' };
-  if (t.includes('power') || t.includes('ups') || t.includes('inverter') || t.includes('battery')) return { Icon: Zap, tint: 'bg-amber-50 text-amber-600' };
-  if (t.includes('storage') || t.includes('hard') || t.includes('ssd') || t.includes('drive')) return { Icon: HardDrive, tint: 'bg-rose-50 text-rose-600' };
-  if (t.includes('cable') || t.includes('connector')) return { Icon: Cable, tint: 'bg-slate-100 text-slate-600' };
-  if (t.includes('comput') || t.includes('laptop') || t.includes('tech')) return { Icon: Laptop, tint: 'bg-indigo-50 text-indigo-600' };
-  if (t.includes('accessor') || t.includes('tool')) return { Icon: Wrench, tint: 'bg-slate-100 text-slate-600' };
-  return { Icon: Package, tint: 'bg-sky-50 text-sky-600' };
-}
-
-/* Imported attribute values (e.g. "Brand Name Tp:link") sometimes end up as categories; keep them off the home page. */
-function isShowableCategory(cat: Category): boolean {
-  const n = cat.name.trim();
-  return n.length > 0 && n.length <= 28 && !n.includes(':') && n.toLowerCase() !== 'general';
 }
 
 /* --- Section Header --- */
@@ -237,7 +213,7 @@ function ContinueShoppingCard({ item }: { item: any }) {
 }
 
 /* --- Main Component --- */
-export default function MobileHomePage({ categories, brands, featuredProducts: serverFeatured }: Props) {
+export default function MobileHomePage({ brands, featuredProducts: serverFeatured }: Props) {
   // Server copy can be slightly stale; refresh in the browser so newly featured products show at once.
   const [liveFeatured, setLiveFeatured] = useState<FeaturedProduct[] | null>(null);
   const featuredProducts = liveFeatured ?? serverFeatured;
@@ -313,16 +289,12 @@ export default function MobileHomePage({ categories, brands, featuredProducts: s
     };
   }, []);
 
-  const displayedCategories = categories.filter(isShowableCategory).slice(0, 8);
   const displayedBrands = brands.slice(0, 10);
 
   const continueItems = recentlyViewed;
 
   return (
     <div className="bg-gray-50 pb-24 overflow-x-hidden">
-
-      {/* Brand H1 for mobile SEO (visually hidden; the hero carries the visual weight) */}
-      <h1 className="sr-only">BretuneTech: Networking, CCTV &amp; IT Solutions in Cape Town</h1>
 
       {/* Hero Slider */}
       <div className="bg-white pb-3">
@@ -346,28 +318,7 @@ export default function MobileHomePage({ categories, brands, featuredProducts: s
         </div>
       </div>
 
-      {/* Shop by Category */}
-      {displayedCategories.length >= 4 && (
-        <div className="bg-white mt-2 pt-4 pb-3">
-          <SH title="Shop by Category" href="/products" />
-          <div className="grid grid-cols-4 gap-x-2 gap-y-3 px-4">
-            {displayedCategories.map((cat) => {
-              const { Icon, tint } = getCatIcon(cat.slug, cat.name);
-              return (
-                <Link key={cat.slug} href={`/products/category/${cat.slug}`}
-                  className="flex flex-col items-center gap-1.5 active:scale-95 transition-transform">
-                  <div className={`w-14 h-14 rounded-full flex items-center justify-center overflow-hidden ${cat.imageUrl ? 'bg-gray-50 border border-gray-100' : tint}`}>
-                    {cat.imageUrl
-                      ? <img src={cat.imageUrl} alt="" className="w-full h-full object-contain p-2" />
-                      : <Icon className="w-6 h-6" />}
-                  </div>
-                  <span className="text-[11px] font-medium text-gray-700 text-center leading-tight line-clamp-2 w-full">{cat.name}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {/* Shop by Category lives in the shared HomeCategoryGrid above this layout. */}
 
       {/* Hot Deals: horizontal swipe row */}
       {dealProducts.length > 0 && (

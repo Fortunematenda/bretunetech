@@ -291,10 +291,11 @@ const PremiumHero: React.FC<PremiumHeroProps> = ({ initialSettings = null }) => 
                   {settings.badge.text}
                 </span>
               )}
-              <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white lg:text-[2.1rem] xl:text-[2.4rem]">
+              {/* h2: the homepage carries a single page-level H1 above the hero. */}
+              <h2 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white lg:text-[2.1rem] xl:text-[2.4rem]">
                 {settings.headline}{' '}
                 <span className="text-orange-400">{settings.headlineHighlight}</span>
-              </h1>
+              </h2>
               <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-blue-50/90 lg:mx-0 lg:text-base">
                 {settings.subheadline}
               </p>

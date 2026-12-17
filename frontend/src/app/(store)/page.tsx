@@ -5,9 +5,9 @@ import { pickProductImageUrl } from '@/lib/product-image';
 import HomeClient from './HomeClient';
 
 export const metadata: Metadata = generatePageMetadata({
-  title: 'Enterprise Networking, CCTV & IT Solutions in Cape Town',
+  title: 'Networking, Wi-Fi & CCTV Solutions in Cape Town',
   description:
-    'Shop MikroTik, Ubiquiti, Reyee, and Hikvision networking and CCTV equipment. Wi-Fi, network installation, CCTV, and MikroTik services for businesses in Cape Town and across South Africa.',
+    'Shop MikroTik, Ubiquiti UniFi, Reyee and Hikvision equipment with delivery across South Africa, plus professional Wi-Fi, network cabling and CCTV installation in Cape Town.',
   path: '',
 });
 
@@ -66,20 +66,11 @@ async function fetchFeaturedProducts() {
   }
 }
 
-async function fetchHeroSettings() {
-  try {
-    return await fetchJson('/hero/settings', 60);
-  } catch {
-    return null;
-  }
-}
-
 export default async function Home() {
-  const [categoriesRaw, brands, featuredProducts, heroSettings] = await Promise.all([
+  const [categoriesRaw, brands, featuredProducts] = await Promise.all([
     fetchCategories(),
     fetchBrands(),
     fetchFeaturedProducts(),
-    fetchHeroSettings(),
   ]);
 
   const PRIMARY = new Set([
@@ -141,7 +132,6 @@ export default async function Home() {
       categories={categories}
       brands={brandsForHome}
       featuredProducts={featuredProducts}
-      heroSettings={heroSettings}
     />
   );
 }

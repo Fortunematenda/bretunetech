@@ -25,7 +25,7 @@ const serviceIcons = {
 
 const serviceMessages: Record<string, string> = {
   'wifi-installations': "Hi BretuneTech! I'd like a quote for a Wi-Fi installation.",
-  'network-installation': "Hi BretuneTech! I'd like a quote for network installation and structured cabling.",
+  'network-installation': "Hi BretuneTech! I'd like a quote for a network installation.",
   'cctv-setup': "Hi BretuneTech! I'd like a quote for a CCTV setup.",
   'mikrotik-configuration': "Hi BretuneTech! I'd like a quote for MikroTik configuration.",
   'remote-support': "Hi BretuneTech! I need remote support assistance.",
