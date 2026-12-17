@@ -1,22 +1,33 @@
 'use client';
 
 import { Suspense, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
-  Wifi, Cable, Camera, Router, Headset, Wrench, Radio,
-  MessageCircle, Send, CheckCircle, Loader2, Zap, Shield, Phone, Package,
+  Wifi,
+  Cable,
+  Camera,
+  Router,
+  Headset,
+  Wrench,
+  Radio,
+  MessageCircle,
+  Send,
+  CheckCircle,
+  Loader2,
+  Zap,
+  Shield,
+  Phone,
+  Package,
+  CalendarDays,
+  CheckCircle2,
   type LucideIcon,
 } from 'lucide-react';
 import { brand, resolveServiceSlug, serviceCatalog } from '@/lib/brand';
 import { trackGenerateLead, trackPhoneClick, trackWhatsAppClick } from '@/lib/analytics';
 import { useForm, zodResolver, z } from '@/lib/form';
 import { appToast } from '@/lib/toast';
-import { iconSize } from '@/lib/icons';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { TrackedWhatsAppLink } from '@/components/analytics/TrackedLinks';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
@@ -70,16 +81,20 @@ const quoteSchema = z.object({
 
 type QuoteFormValues = z.infer<typeof quoteSchema>;
 
+const inputCls =
+  'h-11 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#003d7a] focus:outline-none focus:ring-2 focus:ring-[#003d7a]/15';
+const labelCls = 'mb-1.5 block text-xs font-semibold text-gray-700';
+const selectCls =
+  'h-11 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-sm text-gray-900 focus:border-[#003d7a] focus:outline-none focus:ring-2 focus:ring-[#003d7a]/15';
+
 function QuotePageContent() {
   const searchParams = useSearchParams();
   const requested = resolveServiceSlug(searchParams.get('service') || '');
-  // Product quote / out-of-stock request coming from a product page
   const productSlug = (searchParams.get('product') || '').slice(0, 200);
   const productName = (searchParams.get('productName') || '').slice(0, 200);
   const productSku = (searchParams.get('sku') || '').slice(0, 80);
   const productQty = Math.max(1, Math.min(9999, Number(searchParams.get('qty')) || 1));
   const isOutOfStockRequest = searchParams.get('reason') === 'out-of-stock';
-  // Shopper searched and found nothing: ask us to source it.
   const isSourcingRequest = searchParams.get('reason') === 'not-found' && !!productName && !productSlug;
   const isProductQuote = !!productName && (!!productSlug || isSourcingRequest);
   const productLabel = isProductQuote
@@ -111,8 +126,8 @@ function QuotePageContent() {
         ? isSourcingRequest
           ? `I'm looking for "${productName}". Quantity: ${productQty}. Please let me know if you can supply it.`
           : isOutOfStockRequest
-          ? `I'd like to order ${productName}. Quantity: ${productQty}. Please let me know the price and lead time.`
-          : `I'd like a quote for ${productName}. Quantity: ${productQty}. Delivery to: `
+            ? `I'd like to order ${productName}. Quantity: ${productQty}. Please let me know the price and lead time.`
+            : `I'd like a quote for ${productName}. Quantity: ${productQty}. Delivery to: `
         : '',
     },
   });
@@ -155,7 +170,15 @@ function QuotePageContent() {
       setSubmittedName(values.name);
       setSubmittedEmail(values.email);
       setIsSuccess(true);
-      trackGenerateLead(isProductQuote ? (isSourcingRequest ? 'quote_sourcing' : isOutOfStockRequest ? 'quote_out_of_stock' : 'quote_product') : 'quote');
+      trackGenerateLead(
+        isProductQuote
+          ? isSourcingRequest
+            ? 'quote_sourcing'
+            : isOutOfStockRequest
+              ? 'quote_out_of_stock'
+              : 'quote_product'
+          : 'quote',
+      );
       appToast.success('Quote request sent');
       reset();
     } catch (err: unknown) {
@@ -169,89 +192,158 @@ function QuotePageContent() {
 
   if (isSuccess) {
     return (
-      <div className="mx-auto w-full max-w-2xl px-4 py-16 text-center sm:px-6">
-        <Card className="shadow-sm">
-          <CardContent className="p-10">
-            <CheckCircle className="mx-auto mb-5 size-16 text-emerald-500" aria-hidden="true" />
-            <h1 className="mb-2 text-2xl font-bold text-foreground">Quote Request Sent!</h1>
-            <p className="mb-2 text-muted-foreground">
-              Thank you, <strong>{submittedName}</strong>. We&apos;ve received your request and will get back to you at{' '}
-              <strong>{submittedEmail}</strong> within 24 hours.
+      <div className="bg-gray-50 min-h-screen">
+        <div className="bg-gradient-to-br from-[#06264d] via-[#0a3466] to-[#003d7a] text-white">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
+            <nav aria-label="Breadcrumb" className="mb-2 text-xs text-blue-100/80">
+              <Link href="/" className="hover:text-white">Home</Link>
+              <span className="mx-1.5">/</span>
+              <Link href="/quote" className="hover:text-white">Get a Quote</Link>
+              <span className="mx-1.5">/</span>
+              <span className="text-white">Sent</span>
+            </nav>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Quote request <span className="text-orange-400">sent</span>
+            </h1>
+          </div>
+        </div>
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
+          <div className="rounded-2xl bg-white p-6 sm:p-8 text-center ring-1 ring-emerald-200">
+            <CheckCircle className="mx-auto mb-3 size-14 text-emerald-600" aria-hidden="true" />
+            <h2 className="text-xl font-bold text-gray-900">Thank you, {submittedName}</h2>
+            <p className="mt-2 text-sm text-gray-600">
+              We&apos;ve received your request and will get back to you at{' '}
+              <strong className="text-emerald-700">{submittedEmail}</strong> within one business day.
             </p>
-            <p className="mb-8 text-sm text-muted-foreground">
-              Need a faster response? Chat with us on WhatsApp right now.
-            </p>
-            <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <Button asChild className="h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500">
-                <a
-                  href={waLink(selectedService)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackWhatsAppClick('quote_success')}
-                >
-                  <MessageCircle className={iconSize.md} aria-hidden="true" /> Chat on WhatsApp
-                </a>
-              </Button>
-              <Button
+            <div className="mt-5 flex flex-col sm:flex-row justify-center gap-2">
+              <a
+                href={waLink(selectedService)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackWhatsAppClick('quote_success')}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 hover:bg-green-500 px-5 py-2.5 text-sm font-semibold text-white"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" /> Chat on WhatsApp
+              </a>
+              <button
                 type="button"
-                variant="secondary"
-                className="h-11 rounded-xl"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 px-5 py-2.5 text-sm font-semibold text-gray-800"
                 onClick={() => {
                   setIsSuccess(false);
                   setSelectedService('');
                 }}
               >
-                Submit Another Request
-              </Button>
+                Submit another request
+              </button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-      <div className="mb-10 text-center">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-semibold text-primary">
-          <Zap className={iconSize.md} aria-hidden="true" /> Free Quote — No Obligation
+    <div className="bg-gray-50 min-h-screen">
+      {/* Header band — matches Services */}
+      <div className="bg-gradient-to-br from-[#06264d] via-[#0a3466] to-[#003d7a] text-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+          <div>
+            <nav aria-label="Breadcrumb" className="mb-2 text-xs text-blue-100/80">
+              <Link href="/" className="hover:text-white">Home</Link>
+              <span className="mx-1.5">/</span>
+              <span className="text-white">Get a Quote</span>
+            </nav>
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
+              {isOutOfStockRequest ? (
+                <>Request this <span className="text-orange-400">item</span></>
+              ) : isSourcingRequest ? (
+                <>Help us source this <span className="text-orange-400">item</span></>
+              ) : (
+                <>Get a <span className="text-orange-400">quote</span></>
+              )}
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm sm:text-base text-blue-50/90">
+              Free, no obligation. Tell us what you need — we&apos;ll scope it, price it, and get back to you within one
+              business day.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <TrackedWhatsAppLink
+                location="quote_hub_header"
+                href={
+                  selectedService
+                    ? waLink(selectedService)
+                    : `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent("Hi BretuneTech! I'd like to get a quote.")}`
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl bg-green-600 hover:bg-green-500 px-4 py-2.5 text-sm font-semibold"
+              >
+                <MessageCircle className="w-4 h-4" /> WhatsApp
+              </TrackedWhatsAppLink>
+              <Link
+                href="/services/book"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/40 hover:bg-white/10 px-4 py-2.5 text-sm font-semibold"
+              >
+                <CalendarDays className="w-4 h-4" /> Book a Visit
+              </Link>
+              <a
+                href={`tel:${brand.phone.replace(/\s/g, '')}`}
+                onClick={() => trackPhoneClick('quote_page')}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/40 hover:bg-white/10 px-4 py-2.5 text-sm font-semibold"
+              >
+                <Phone className="w-4 h-4" /> {brand.phone}
+              </a>
+            </div>
+          </div>
+          <ul className="hidden sm:grid grid-cols-2 gap-2.5 text-sm">
+            {[
+              ['Written quote first', 'Approve the price before work'],
+              ['Homes & businesses', 'Cape Town on-site, remote nationwide'],
+              ['Same-day replies', 'Weekdays during business hours'],
+              ['Your gear or ours', 'Supply, reuse or mix equipment'],
+            ].map(([title, text]) => (
+              <li key={title} className="rounded-xl border border-white/15 bg-white/5 p-3">
+                <span className="flex items-center gap-1.5 font-semibold">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400" /> {title}
+                </span>
+                <span className="mt-0.5 block text-xs text-blue-100/80">{text}</span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <h1 className="mb-3 text-3xl font-bold text-foreground sm:text-4xl">
-          {isOutOfStockRequest ? 'Request This Item' : 'Get a Quote'}
-        </h1>
-        <p className="mx-auto max-w-xl text-sm text-muted-foreground sm:text-base">
-          Tell us what you need. We&apos;ll scope it, price it, and get back to you within one business day.
-        </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          {isProductQuote && (
-            <Card className="border-primary/30 bg-primary/5 shadow-sm">
-              <CardContent className="flex items-start gap-3 p-4">
-                <Package className={`${iconSize.lg} mt-0.5 shrink-0 text-primary`} aria-hidden="true" />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div className="grid gap-3 lg:grid-cols-5">
+          <div className="lg:col-span-3 space-y-3">
+            {isProductQuote && (
+              <div className="rounded-2xl bg-white p-4 ring-1 ring-[#003d7a]/25 flex items-start gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#003d7a] text-white">
+                  <Package className="h-4 w-4" aria-hidden="true" />
+                </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-                    {isSourcingRequest ? 'Item you are looking for' : isOutOfStockRequest ? 'Out-of-stock item' : 'Product quote'}
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-[#003d7a]">
+                    {isSourcingRequest
+                      ? 'Item you are looking for'
+                      : isOutOfStockRequest
+                        ? 'Out-of-stock item'
+                        : 'Product quote'}
                   </p>
-                  <p className="font-semibold text-foreground">{productName}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {productSku ? `SKU ${productSku} · ` : ''}Quantity {productQty}. Selecting a service below is optional.
+                  <p className="text-sm font-bold text-gray-900">{productName}</p>
+                  <p className="text-xs text-gray-500">
+                    {productSku ? `SKU ${productSku} · ` : ''}Quantity {productQty}. Selecting a service below is
+                    optional.
                   </p>
                 </div>
-              </CardContent>
-            </Card>
-          )}
-          <Card className="shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <span className="flex size-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+              </div>
+            )}
+
+            {/* Step 1 */}
+            <section className="rounded-2xl bg-white p-4 sm:p-5 ring-1 ring-gray-200">
+              <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-gray-900">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#003d7a] text-[11px] font-bold text-white">
                   1
                 </span>
-                Select a Service
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+                Select a service
+              </h2>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {serviceCatalog.map((svc) => {
                   const Icon = serviceIcons[svc.slug] ?? Wifi;
@@ -264,73 +356,100 @@ function QuotePageContent() {
                         setSelectedService(selectedService === svc.slug && isProductQuote ? '' : svc.slug);
                         setServiceError(false);
                       }}
-                      className={`flex flex-col items-center gap-2 rounded-xl border p-3 text-center text-xs font-medium transition-all ${
+                      className={`flex flex-col items-center gap-2 rounded-xl border p-3 text-center text-xs font-semibold transition ${
                         active
-                          ? 'border-primary bg-primary/5 text-primary'
-                          : 'border-border text-muted-foreground hover:border-primary/30 hover:bg-primary/5'
+                          ? 'border-[#003d7a] bg-sky-50 text-[#003d7a]'
+                          : 'border-gray-200 text-gray-600 hover:border-[#003d7a]/30 hover:bg-sky-50/50'
                       }`}
                     >
-                      <Icon className={`${iconSize.lg} ${active ? 'text-primary' : 'text-muted-foreground'}`} aria-hidden="true" />
+                      <Icon className={`h-5 w-5 ${active ? 'text-[#003d7a]' : 'text-gray-400'}`} aria-hidden="true" />
                       {svc.name}
                     </button>
                   );
                 })}
               </div>
               {serviceError && (
-                <p className="mt-2 text-xs text-destructive">Please select the service you need.</p>
+                <p className="mt-2 text-xs text-red-600">Please select the service you need.</p>
               )}
-            </CardContent>
-          </Card>
+            </section>
 
-          <Card className="shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <span className="flex size-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+            {/* Step 2 */}
+            <section className="rounded-2xl bg-white p-4 sm:p-5 ring-1 ring-gray-200">
+              <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-gray-900">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#003d7a] text-[11px] font-bold text-white">
                   2
                 </span>
-                Your Details
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={onSubmit} className="space-y-4" noValidate>
+                Your details
+              </h2>
+              <form onSubmit={onSubmit} className="space-y-3" noValidate>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="quote-name">Full Name *</Label>
-                    <Input id="quote-name" placeholder="Full Name" className="h-10 rounded-xl" {...register('name')} aria-invalid={!!errors.name} />
-                    {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+                  <div>
+                    <label htmlFor="quote-name" className={labelCls}>Full name *</label>
+                    <input
+                      id="quote-name"
+                      placeholder="Your full name"
+                      className={inputCls}
+                      {...register('name')}
+                      aria-invalid={!!errors.name}
+                      autoComplete="name"
+                    />
+                    {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>}
                   </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="quote-company">Company</Label>
-                    <Input id="quote-company" placeholder="Company / Organisation" className="h-10 rounded-xl" {...register('company')} />
+                  <div>
+                    <label htmlFor="quote-company" className={labelCls}>
+                      Company <span className="font-normal text-gray-400">(optional)</span>
+                    </label>
+                    <input
+                      id="quote-company"
+                      placeholder="Company name"
+                      className={inputCls}
+                      {...register('company')}
+                      autoComplete="organization"
+                    />
                   </div>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="quote-email">Email *</Label>
-                    <Input id="quote-email" type="email" placeholder="Email Address" className="h-10 rounded-xl" {...register('email')} aria-invalid={!!errors.email} />
-                    {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                  <div>
+                    <label htmlFor="quote-email" className={labelCls}>Email *</label>
+                    <input
+                      id="quote-email"
+                      type="email"
+                      placeholder="you@email.com"
+                      className={inputCls}
+                      {...register('email')}
+                      aria-invalid={!!errors.email}
+                      autoComplete="email"
+                    />
+                    {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
                   </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="quote-phone">Phone / WhatsApp (fastest reply)</Label>
-                    <Input id="quote-phone" type="tel" placeholder="Phone / WhatsApp Number" className="h-10 rounded-xl" {...register('phone')} />
+                  <div>
+                    <label htmlFor="quote-phone" className={labelCls}>Phone / WhatsApp</label>
+                    <input
+                      id="quote-phone"
+                      type="tel"
+                      placeholder="Your phone number"
+                      className={inputCls}
+                      {...register('phone')}
+                      autoComplete="tel"
+                    />
                   </div>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="quote-budget">Budget</Label>
-                    <select id="quote-budget" className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm" {...register('budget')}>
-                      <option value="">Budget Range (optional)</option>
+                  <div>
+                    <label htmlFor="quote-budget" className={labelCls}>Budget</label>
+                    <select id="quote-budget" className={selectCls} {...register('budget')}>
+                      <option value="">Select range (optional)</option>
                       {budgetOptions.map((b) => (
                         <option key={b} value={b}>{b}</option>
                       ))}
                     </select>
                   </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="quote-urgency">Timeline</Label>
-                    <select id="quote-urgency" className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm" {...register('urgency')}>
-                      <option value="">Timeline / Urgency (optional)</option>
+                  <div>
+                    <label htmlFor="quote-urgency" className={labelCls}>Timeline</label>
+                    <select id="quote-urgency" className={selectCls} {...register('urgency')}>
+                      <option value="">Select timeline (optional)</option>
                       {urgencyOptions.map((u) => (
                         <option key={u} value={u}>{u}</option>
                       ))}
@@ -338,111 +457,102 @@ function QuotePageContent() {
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="quote-message">Requirements *</Label>
-                  <Textarea
+                <div>
+                  <label htmlFor="quote-message" className={labelCls}>Requirements *</label>
+                  <textarea
                     id="quote-message"
+                    rows={5}
                     placeholder="Describe your requirements — site size, number of users, existing equipment, specific issues..."
-                    className="min-h-28 rounded-xl"
+                    className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#003d7a] focus:outline-none focus:ring-2 focus:ring-[#003d7a]/15"
                     {...register('message')}
                     aria-invalid={!!errors.message}
                   />
-                  {errors.message && <p className="text-xs text-destructive">{errors.message.message}</p>}
+                  {errors.message && <p className="mt-1 text-xs text-red-600">{errors.message.message}</p>}
                 </div>
 
-                <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-xl">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-60 px-4 text-sm font-semibold text-white"
+                >
                   {isSubmitting ? (
                     <>
-                      <Loader2 className={`${iconSize.md} animate-spin`} aria-hidden="true" /> Sending...
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Sending...
                     </>
                   ) : (
                     <>
-                      <Send className={iconSize.md} aria-hidden="true" /> Submit Quote Request
+                      <Send className="h-4 w-4" aria-hidden="true" /> Submit quote request
                     </>
                   )}
-                </Button>
+                </button>
               </form>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="space-y-4">
-          <Card className="shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-sm">Prefer to chat?</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="mb-4 text-xs text-muted-foreground">
-                Message us on WhatsApp and we&apos;ll respond within the hour.
-              </p>
-              <Button asChild className="h-10 w-full rounded-xl bg-emerald-600 hover:bg-emerald-500">
-                <a
-                  href={
-                    selectedService
-                      ? waLink(selectedService)
-                      : `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent("Hi BretuneTech! I'd like to get a quote.")}`
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MessageCircle className={iconSize.md} aria-hidden="true" />
-                  {selectedService
-                    ? `WhatsApp — ${serviceCatalog.find((s) => s.slug === selectedService)?.name}`
-                    : 'Chat on WhatsApp'}
-                </a>
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card className="shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-sm">Quick WhatsApp Enquiry</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {serviceCatalog.map((svc) => {
-                const Icon = serviceIcons[svc.slug] ?? Wifi;
-                return (
-                  <a
-                    key={svc.slug}
-                    href={waLink(svc.slug)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-3 rounded-xl border border-border px-3 py-2.5 transition-all hover:border-emerald-200 hover:bg-emerald-50"
-                  >
-                    <Icon className={`${iconSize.md} shrink-0 text-muted-foreground group-hover:text-emerald-600`} aria-hidden="true" />
-                    <span className="text-xs font-medium text-foreground group-hover:text-emerald-700">{svc.name}</span>
-                    <MessageCircle className={`${iconSize.sm} ml-auto shrink-0 text-muted-foreground group-hover:text-emerald-500`} aria-hidden="true" />
-                  </a>
-                );
-              })}
-            </CardContent>
-          </Card>
-
-          <div className="rounded-2xl bg-primary p-5 text-primary-foreground">
-            <h3 className="mb-3 text-sm font-bold">Why BretuneTech?</h3>
-            <ul className="space-y-2.5 text-xs text-primary-foreground/80">
-              {[
-                { icon: Shield, text: 'On-site work in Cape Town and the Western Cape' },
-                { icon: Zap, text: 'Remote support when the equipment is reachable' },
-                { icon: Phone, text: 'Phone and WhatsApp for enquiries' },
-                { icon: CheckCircle, text: 'Written quote before installation starts' },
-              ].map((item) => (
-                <li key={item.text} className="flex items-start gap-2">
-                  <item.icon className={`${iconSize.sm} mt-0.5 shrink-0 text-orange-300`} aria-hidden="true" />
-                  {item.text}
-                </li>
-              ))}
-            </ul>
+            </section>
           </div>
 
-          <Button asChild variant="outline" className="h-11 w-full rounded-2xl">
-            <a
-              href={`tel:${brand.phone.replace(/\s/g, '')}`}
-              onClick={() => trackPhoneClick('quote_page')}
-            >
-              <Phone className={iconSize.md} aria-hidden="true" /> {brand.phone}
-            </a>
-          </Button>
+          {/* Sidebar */}
+          <aside className="lg:col-span-2 space-y-3">
+            <div className="rounded-2xl bg-white p-4 sm:p-5 ring-1 ring-gray-200">
+              <h3 className="text-sm font-bold text-gray-900 mb-1">Prefer to chat?</h3>
+              <p className="text-xs text-gray-500 mb-3">
+                Message us on WhatsApp and we&apos;ll respond as soon as we can.
+              </p>
+              <a
+                href={
+                  selectedService
+                    ? waLink(selectedService)
+                    : `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent("Hi BretuneTech! I'd like to get a quote.")}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackWhatsAppClick('quote_sidebar')}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 hover:bg-green-500 px-4 py-2.5 text-sm font-semibold text-white"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                {selectedService
+                  ? `WhatsApp — ${serviceCatalog.find((s) => s.slug === selectedService)?.name}`
+                  : 'Chat on WhatsApp'}
+              </a>
+            </div>
+
+            <div className="rounded-2xl bg-white p-4 sm:p-5 ring-1 ring-gray-200">
+              <h3 className="text-sm font-bold text-gray-900 mb-3">Quick WhatsApp enquiry</h3>
+              <div className="space-y-1.5">
+                {serviceCatalog.map((svc) => {
+                  const Icon = serviceIcons[svc.slug] ?? Wifi;
+                  return (
+                    <a
+                      key={svc.slug}
+                      href={waLink(svc.slug)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center gap-2.5 rounded-xl border border-gray-200 px-3 py-2.5 transition hover:border-emerald-300 hover:bg-emerald-50"
+                    >
+                      <Icon className="h-4 w-4 shrink-0 text-gray-400 group-hover:text-emerald-600" aria-hidden="true" />
+                      <span className="text-xs font-semibold text-gray-800 group-hover:text-emerald-800">{svc.name}</span>
+                      <MessageCircle className="ml-auto h-3.5 w-3.5 shrink-0 text-gray-300 group-hover:text-emerald-500" aria-hidden="true" />
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-gradient-to-br from-[#06264d] to-[#003d7a] p-4 sm:p-5 text-white">
+              <h3 className="text-sm font-bold mb-3">Why BretuneTech?</h3>
+              <ul className="space-y-2.5 text-xs text-blue-100">
+                {[
+                  { icon: Shield, text: 'On-site work in Cape Town and the Western Cape' },
+                  { icon: Zap, text: 'Remote support when the equipment is reachable' },
+                  { icon: Phone, text: 'Phone and WhatsApp for enquiries' },
+                  { icon: CheckCircle, text: 'Written quote before installation starts' },
+                ].map((item) => (
+                  <li key={item.text} className="flex items-start gap-2">
+                    <item.icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-400" aria-hidden="true" />
+                    {item.text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
         </div>
       </div>
     </div>
@@ -451,7 +561,13 @@ function QuotePageContent() {
 
 export default function QuotePage() {
   return (
-    <Suspense fallback={<div className="py-16 text-center text-sm text-muted-foreground">Loading quote form…</div>}>
+    <Suspense
+      fallback={
+        <div className="bg-gray-50 min-h-screen flex items-center justify-center text-sm text-gray-500">
+          Loading quote form…
+        </div>
+      }
+    >
       <QuotePageContent />
     </Suspense>
   );
