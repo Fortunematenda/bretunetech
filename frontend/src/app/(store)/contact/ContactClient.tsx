@@ -1,20 +1,25 @@
 'use client';
 
 import { useState } from 'react';
-import { Mail, Phone, Clock3, Send, CheckCircle, Loader2, MessageCircle, Globe, Building2 } from 'lucide-react';
+import Link from 'next/link';
+import {
+  Mail,
+  Phone,
+  Clock3,
+  Send,
+  CheckCircle,
+  Loader2,
+  MessageCircle,
+  Globe,
+  Building2,
+  ArrowRight,
+} from 'lucide-react';
 import { brand } from '@/lib/brand';
 import { COMPANY } from '@/lib/company';
 import { LinkedinIcon, FacebookIcon } from '@/components/ui/SocialIcons';
 import { trackGenerateLead, trackPhoneClick, trackWhatsAppClick } from '@/lib/analytics';
 import { useForm, zodResolver, z } from '@/lib/form';
 import { appToast } from '@/lib/toast';
-import { iconSize } from '@/lib/icons';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
@@ -27,6 +32,10 @@ const contactSchema = z.object({
 });
 
 type ContactFormValues = z.infer<typeof contactSchema>;
+
+const inputCls =
+  'h-11 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#003d7a] focus:outline-none focus:ring-2 focus:ring-[#003d7a]/15';
+const labelCls = 'mb-1.5 block text-xs font-semibold text-gray-700';
 
 export default function ContactClient() {
   const [isSuccess, setIsSuccess] = useState(false);
@@ -71,182 +80,209 @@ export default function ContactClient() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-8 sm:px-6">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card className="shadow-sm">
-          <CardHeader>
-            <CardTitle>Contact Information</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 text-sm">
-            <div className="flex items-center gap-3 text-muted-foreground">
-              <Building2 className={`${iconSize.md} text-primary`} aria-hidden="true" /> {COMPANY.legalName}
-            </div>
-            <div className="flex items-center gap-3 text-muted-foreground">
-              <Globe className={`${iconSize.md} text-primary`} aria-hidden="true" /> {COMPANY.website}
-            </div>
-            <div className="flex items-center gap-3 text-muted-foreground">
-              <Mail className={`${iconSize.md} text-primary`} aria-hidden="true" />
-              <a href={`mailto:${COMPANY.email}`} className="hover:text-primary">
+    <>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-5 mb-8">
+        {/* Contact info */}
+        <aside className="lg:col-span-2 rounded-2xl bg-white p-4 sm:p-5 ring-1 ring-gray-200">
+          <h3 className="text-sm font-bold text-gray-900 mb-3">Contact information</h3>
+          <ul className="space-y-3 text-sm text-gray-600">
+            <li className="flex items-start gap-2.5">
+              <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-[#003d7a]" aria-hidden="true" />
+              <span>{COMPANY.legalName}</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#003d7a]" aria-hidden="true" />
+              <a href={COMPANY.website} className="hover:text-[#003d7a] font-medium" target="_blank" rel="noopener noreferrer">
+                {COMPANY.website.replace(/^https?:\/\//, '')}
+              </a>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#003d7a]" aria-hidden="true" />
+              <a href={`mailto:${COMPANY.email}`} className="hover:text-[#003d7a] font-medium">
                 {COMPANY.email}
               </a>
-            </div>
-            <div className="flex items-center gap-3 text-muted-foreground">
-              <Phone className={`${iconSize.md} text-primary`} aria-hidden="true" />
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#003d7a]" aria-hidden="true" />
               <a
                 href={`tel:${brand.phone.replace(/\s/g, '')}`}
                 onClick={() => trackPhoneClick('contact_page')}
-                className="hover:text-primary"
+                className="hover:text-[#003d7a] font-medium"
               >
                 {brand.phone}
               </a>
-            </div>
-            <div className="flex items-center gap-3 text-muted-foreground">
-              <MessageCircle className={`${iconSize.md} text-emerald-600`} aria-hidden="true" />
-              <span>WhatsApp available below</span>
-            </div>
-            <div className="flex items-center gap-3 text-muted-foreground">
-              <Clock3 className={`${iconSize.md} text-primary`} aria-hidden="true" /> Mon – Fri, 08:00 – 17:30
-            </div>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-[#003d7a]" aria-hidden="true" />
+              <span>Mon – Fri, 08:00 – 17:30</span>
+            </li>
+          </ul>
 
-            <Separator />
+          <a
+            href={`https://wa.me/${brand.whatsapp}?text=${encodeURIComponent('Hi BretuneTech, I have a question.')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackWhatsAppClick('contact_page')}
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 hover:bg-green-500 px-4 py-2.5 text-sm font-semibold text-white"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" /> Chat on WhatsApp
+          </a>
 
-            <Button asChild className="h-11 w-full rounded-xl bg-emerald-600 hover:bg-emerald-500">
-              <a
-                href={`https://wa.me/${brand.whatsapp}?text=${encodeURIComponent('Hi BretuneTech, I have a question.')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackWhatsAppClick('contact_page')}
-              >
-                <MessageCircle className={iconSize.md} aria-hidden="true" /> Chat on WhatsApp
-              </a>
-            </Button>
-          </CardContent>
-        </Card>
+          <div className="mt-4 pt-4 border-t border-gray-100 space-y-2">
+            <Link href="/services" className="flex items-center gap-1 text-xs font-semibold text-[#003d7a] hover:underline">
+              View services <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link href="/services/book" className="flex items-center gap-1 text-xs font-semibold text-[#003d7a] hover:underline">
+              Book a site visit <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </aside>
 
+        {/* Form / success */}
         {isSuccess ? (
-          <Card className="border-emerald-200 bg-emerald-50/60 shadow-sm">
-            <CardContent className="flex flex-col items-center justify-center p-6 text-center">
-              <CheckCircle className="mb-4 size-16 text-emerald-600" aria-hidden="true" />
-              <h2 className="mb-2 text-xl font-bold text-foreground">Enquiry Submitted!</h2>
-              <p className="mb-6 text-muted-foreground">
-                Thank you for your enquiry. Our team will review your request and get back to you at{' '}
-                <strong className="text-emerald-700">{brand.email}</strong> shortly.
-              </p>
-              <Button type="button" onClick={() => setIsSuccess(false)} className="rounded-xl">
-                Send Another Enquiry
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="lg:col-span-3 rounded-2xl bg-white p-6 sm:p-8 ring-1 ring-emerald-200 text-center flex flex-col items-center justify-center">
+            <CheckCircle className="mb-3 size-14 text-emerald-600" aria-hidden="true" />
+            <h3 className="text-xl font-bold text-gray-900">Enquiry submitted</h3>
+            <p className="mt-2 max-w-md text-sm text-gray-600">
+              Thank you. Our team will review your request and get back to you shortly at{' '}
+              <strong className="text-emerald-700">{brand.email}</strong>.
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsSuccess(false)}
+              className="mt-5 inline-flex items-center justify-center rounded-xl bg-[#003d7a] hover:bg-[#0055a4] px-5 py-2.5 text-sm font-semibold text-white"
+            >
+              Send another enquiry
+            </button>
+          </div>
         ) : (
-          <Card className="shadow-sm">
-            <CardHeader>
-              <CardTitle>Request Service Callback</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={onSubmit} className="space-y-4" noValidate>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="name">Full Name *</Label>
-                    <Input id="name" placeholder="Full Name" className="h-10 rounded-xl" {...register('name')} aria-invalid={!!errors.name} />
-                    {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="company">Company</Label>
-                    <Input id="company" placeholder="Company" className="h-10 rounded-xl" {...register('company')} />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="email">Email Address *</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="Email Address"
-                    className="h-10 rounded-xl"
-                    {...register('email')}
-                    aria-invalid={!!errors.email}
+          <div className="lg:col-span-3 rounded-2xl bg-white p-4 sm:p-5 ring-1 ring-gray-200">
+            <h3 className="text-sm font-bold text-gray-900 mb-3">Request a callback</h3>
+            <form onSubmit={onSubmit} className="space-y-3" noValidate>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="name" className={labelCls}>Full name *</label>
+                  <input
+                    id="name"
+                    placeholder="Your full name"
+                    className={inputCls}
+                    {...register('name')}
+                    aria-invalid={!!errors.name}
+                    autoComplete="name"
                   />
-                  {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                  {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>}
                 </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="phone">Phone Number</Label>
-                  <Input id="phone" type="tel" placeholder="Phone Number" className="h-10 rounded-xl" {...register('phone')} />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="message">Message *</Label>
-                  <Textarea
-                    id="message"
-                    placeholder="Tell us about your network requirements..."
-                    className="min-h-32 rounded-xl"
-                    {...register('message')}
-                    aria-invalid={!!errors.message}
+                <div>
+                  <label htmlFor="company" className={labelCls}>Company <span className="font-normal text-gray-400">(optional)</span></label>
+                  <input
+                    id="company"
+                    placeholder="Company name"
+                    className={inputCls}
+                    {...register('company')}
+                    autoComplete="organization"
                   />
-                  {errors.message && <p className="text-xs text-destructive">{errors.message.message}</p>}
                 </div>
+              </div>
 
-                <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-xl">
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className={`${iconSize.md} animate-spin`} aria-hidden="true" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      <Send className={iconSize.md} aria-hidden="true" />
-                      Submit Enquiry
-                    </>
-                  )}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+              <div>
+                <label htmlFor="email" className={labelCls}>Email *</label>
+                <input
+                  id="email"
+                  type="email"
+                  placeholder="you@email.com"
+                  className={inputCls}
+                  {...register('email')}
+                  aria-invalid={!!errors.email}
+                  autoComplete="email"
+                />
+                {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="phone" className={labelCls}>Phone <span className="font-normal text-gray-400">(optional)</span></label>
+                <input
+                  id="phone"
+                  type="tel"
+                  placeholder="Your phone number"
+                  className={inputCls}
+                  {...register('phone')}
+                  autoComplete="tel"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="message" className={labelCls}>Message *</label>
+                <textarea
+                  id="message"
+                  rows={5}
+                  placeholder="Tell us about your network requirements, site location and timeline..."
+                  className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#003d7a] focus:outline-none focus:ring-2 focus:ring-[#003d7a]/15"
+                  {...register('message')}
+                  aria-invalid={!!errors.message}
+                />
+                {errors.message && <p className="mt-1 text-xs text-red-600">{errors.message.message}</p>}
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-60 px-4 text-sm font-semibold text-white"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                    Submit enquiry
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
         )}
       </div>
 
-      <div className="mt-12 border-t border-border pt-12">
-        <div className="mb-8 text-center">
-          <h2 className="mb-3 text-2xl font-bold text-foreground sm:text-3xl">Follow BretuneTech Online</h2>
-          <p className="mx-auto max-w-2xl text-muted-foreground">
-            Connect with us for product updates, industry news, promotions, and technology insights from our expert team.
-          </p>
-        </div>
-
-        <div className="mx-auto grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
-          <a
-            href="https://www.linkedin.com/company/bretunetech"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex flex-col items-center gap-4 rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-cyan-50 p-8 transition-all hover:border-blue-400 hover:shadow-lg"
-          >
-            <div className="flex size-16 items-center justify-center rounded-full bg-blue-600 transition-all group-hover:scale-110 group-hover:bg-blue-700">
-              <LinkedinIcon className="size-8 text-white" />
-            </div>
-            <h3 className="text-lg font-bold text-foreground">LinkedIn</h3>
-            <p className="text-center text-sm text-muted-foreground">
-              Connect with us for professional networking, industry insights, and company updates
-            </p>
-            <span className="text-sm font-semibold text-blue-600">Follow Us →</span>
-          </a>
-
-          <a
-            href="https://www.facebook.com/bretunetech"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex flex-col items-center gap-4 rounded-2xl border border-blue-300 bg-gradient-to-br from-blue-50 to-cyan-50 p-8 transition-all hover:border-blue-500 hover:shadow-lg"
-          >
-            <div className="flex size-16 items-center justify-center rounded-full bg-blue-700 transition-all group-hover:scale-110 group-hover:bg-blue-800">
-              <FacebookIcon className="size-8 text-white" />
-            </div>
-            <h3 className="text-lg font-bold text-foreground">Facebook</h3>
-            <p className="text-center text-sm text-muted-foreground">
-              Follow us for product launches, special promotions, and technology news
-            </p>
-            <span className="text-sm font-semibold text-blue-700">Follow Us →</span>
-          </a>
-        </div>
+      {/* Social — compact, same card language */}
+      <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-3">Follow BretuneTech</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
+        <a
+          href="https://www.linkedin.com/company/bretunetech"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-gray-200 transition hover:ring-[#003d7a]/40 hover:shadow-md"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0A66C2] text-white">
+            <LinkedinIcon className="h-5 w-5" />
+          </span>
+          <span>
+            <span className="block text-sm font-bold text-gray-900">LinkedIn</span>
+            <span className="block text-xs text-gray-500 mt-0.5">Industry updates and company news</span>
+            <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#003d7a]">
+              Follow us <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </span>
+        </a>
+        <a
+          href="https://www.facebook.com/bretunetech"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-gray-200 transition hover:ring-[#003d7a]/40 hover:shadow-md"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1877F2] text-white">
+            <FacebookIcon className="h-5 w-5" />
+          </span>
+          <span>
+            <span className="block text-sm font-bold text-gray-900">Facebook</span>
+            <span className="block text-xs text-gray-500 mt-0.5">Product launches and promotions</span>
+            <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#003d7a]">
+              Follow us <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </span>
+        </a>
       </div>
-    </div>
+    </>
   );
 }
